@@ -1,0 +1,28 @@
+.gitignore
+  s_50e710091d8ea9::t_f6d8570e1cd4a6 1,5-12,15-19
+  s_ad43a672747ed8::t_dd7e1fd1f7e20b 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "58d0973113bb59ed051445c836b4071d32b5ecff",
+  "prompts": {},
+  "sessions": {
+    "s_50e710091d8ea9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25f83-ab83-70d1-be4f-b8efd209cf1f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_ad43a672747ed8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25f7a-e271-7352-9205-28697f917456",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
