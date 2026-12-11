@@ -1,0 +1,15 @@
+{
+  "promptDelete": false,
+  "newFileLocation": "root",
+  "attachmentFolderPath": "./images",
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "relative",
+  "useMarkdownLinks": true,
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "A4",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 100
+  }
+}

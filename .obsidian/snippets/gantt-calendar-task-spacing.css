@@ -1,0 +1,9 @@
+/* Keep short task titles readable by scaling down their vertical gap. */
+.gc-day-canvas__block,
+.gc-week-view__time-block {
+  mask: linear-gradient(#000, #000) center / 100% max(92%, 100% - 2px) no-repeat;
+}
+
+:is(.gc-day-canvas__block, .gc-week-view__time-block) .gc-task-card.gc-task-card--timeline {
+  border-left-width: 0;
+}

@@ -1,0 +1,5 @@
+{
+  "template": "00. config/template/日记模板/每日日记模板",
+  "folder": "01. 日记/DailyNotes",
+  "format": "YYYY年MM月DD日"
+}

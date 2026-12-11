@@ -1,0 +1,9 @@
+{
+  "id": "drawio-cursor-creator",
+  "name": "Drawio 光标建图",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "从当前笔记的光标处创建并嵌入 Drawio 图，支持按笔记或按仓库设置生成目录。",
+  "author": "Local",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,7 @@
+{
+  "Editor@@text-highlight-bg@@light": "#FFE4A3",
+  "Editor@@italic-color@@light": "#875315",
+  "Editor@@text-highlight-bg@@dark": "#63441D",
+  "Editor@@italic-color@@dark": "#EFC879",
+  "Editor@@file-line-width": "770px"
+}

@@ -1,0 +1,11 @@
+{
+  "accentColor": "",
+  "cssTheme": "Border",
+  "theme": "moonstone",
+  "baseFontSize": 14,
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "gantt-calendar-task-spacing",
+    "gantt-calendar-week-header-cards"
+  ]
+}

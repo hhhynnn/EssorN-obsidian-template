@@ -1,0 +1,18 @@
+{
+  "drawioMode": "offline",
+  "customDrawioUrl": "",
+  "serverPortMin": 3000,
+  "serverPortMax": 3999,
+  "serverIdleTimeout": 300,
+  "followObsidianTheme": true,
+  "showLibraries": true,
+  "newDiagramLocation": "current",
+  "newDiagramFolder": "",
+  "newDiagramFormat": "drawio",
+  "pngExportScale": 2,
+  "previewAlignment": "center",
+  "readonlyFileView": false,
+  "previewClickAction": "editor",
+  "editButtonAction": "editor",
+  "webappVersionNoticeShownFor": ""
+}
