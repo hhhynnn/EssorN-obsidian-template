@@ -3404,8 +3404,11 @@ function vL() {
   });
 }
 function handleCalendarViewShortcut(event) {
-  if (event.defaultPrevented || event.isComposing || !event.altKey ||
-      event.ctrlKey || event.metaKey || event.shiftKey ||
+  const hasShortcutModifier = SL.Platform.isMacOS
+    ? event.metaKey && !event.altKey
+    : event.altKey && !event.metaKey;
+  if (event.defaultPrevented || event.isComposing || !hasShortcutModifier ||
+      event.ctrlKey || event.shiftKey ||
       (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
 
   const target = event.target;
