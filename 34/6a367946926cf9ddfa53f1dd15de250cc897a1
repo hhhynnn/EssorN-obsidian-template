@@ -1,0 +1,19 @@
+.obsidian/plugins/gantt-calendar-personal/main.js
+  s_d1e7479922f361::t_5966ac99d59d88 3407-3411
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "346a367946926cf9ddfa53f1dd15de250cc897a1",
+  "prompts": {},
+  "sessions": {
+    "s_d1e7479922f361": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26298-9ecf-7421-9ba0-8f3e1020c2e1",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
