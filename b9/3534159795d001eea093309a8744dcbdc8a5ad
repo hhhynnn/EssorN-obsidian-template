@@ -1,0 +1,18 @@
+.claudian/README.md
+  h_bfa696e36e0458 1-5
+.claudian/claudian-settings.example.json
+  h_bfa696e36e0458 1-22
+.gitignore
+  h_bfa696e36e0458 9,11,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b93534159795d001eea093309a8744dcbdc8a5ad",
+  "prompts": {},
+  "humans": {
+    "h_bfa696e36e0458": {
+      "author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
