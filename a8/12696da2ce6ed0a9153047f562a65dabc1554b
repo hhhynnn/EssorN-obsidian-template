@@ -1,0 +1,31 @@
+.obsidian/plugins/dragger-personal/main.js
+  s_209218910ad81c::t_928883addf01c1 1661-1662,1665-1680,1682,3522,3539,3550-3556,3561,3567-3575,6494,6503,6531-6532,6538,6543-6545
+.obsidian/plugins/dragger-personal/manifest.json
+  s_209218910ad81c::t_1bf0fe46e4addd 4
+.obsidian/plugins/obsidian-style-settings/data.json
+  s_804e43203b5270::t_d928625923ea86 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a812696da2ce6ed0a9153047f562a65dabc1554b",
+  "prompts": {},
+  "sessions": {
+    "s_209218910ad81c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26474-aac0-7801-bd50-c9a6ffbd950e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_804e43203b5270": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26473-b09a-71c2-801b-7adc86ca6d66",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
