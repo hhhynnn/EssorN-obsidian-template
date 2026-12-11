@@ -6,12 +6,13 @@
 !/.obsidian/
 !/.obsidian/**
 !/.claudian/
-!/.claudian/**
+!/.claudian/claudian-settings.example.json
 
-# Keep Markdown within the template directory.
+# Keep Markdown within the template directory and share the Claudian setup guide.
 *.[mM][dD]
 !/00. config/**/
 !/00. config/**/*.[mM][dD]
+!/.claudian/README.md
 
 # Local sessions, credentials, and workspace state.
 .DS_Store
