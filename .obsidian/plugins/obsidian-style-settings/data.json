@@ -3,5 +3,6 @@
   "Editor@@italic-color@@light": "#875315",
   "Editor@@text-highlight-bg@@dark": "#63441D",
   "Editor@@italic-color@@dark": "#EFC879",
-  "Editor@@file-line-width": "770px"
+  "Editor@@file-line-width": "770px",
+  "Editor@@inline-code-normal@@light": "#146B62"
 }
