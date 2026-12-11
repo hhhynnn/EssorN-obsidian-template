@@ -147,8 +147,8 @@ button.gc-task-tags__choice[aria-pressed="true"] {
 .gc-week-view__day-col {
   min-width: 0;
 }
-.gc-timeline-lane--moving .gc-timeline-task__resize {
-  pointer-events: none;
+.gc-timeline-lane--moving .gc-timeline-task__edge {
+  display: none;
 }
 .gc-timeline--task-dragging,
 .gc-timeline--task-dragging * {
@@ -269,8 +269,29 @@ button.gc-task-tags__choice[aria-pressed="true"] {
   color: var(--text-muted);
   text-decoration: line-through;
 }
-.gc-timeline-task .gc-timeline-task__resize {
+.gc-timeline-task__edge {
+  position: absolute;
+  inset-inline: 0;
   height: min(6px, 15%);
+  z-index: 3;
+  cursor: crosshair;
+  touch-action: none;
+}
+.gc-timeline-task__edge[data-edge="top"] {
+  top: 0;
+}
+.gc-timeline-task__edge[data-edge="bottom"] {
+  bottom: 0;
+}
+.gc-timeline-task__resize {
+  inset-inline: 20%;
+  height: 100%;
+}
+.gc-timeline-task__resize::after {
+  inset: 0;
+  height: min(2px, 100%);
+  margin-block: auto;
+  pointer-events: none;
 }
 .gc-timeline-task .gc-task-card__title-initial {
   display: none;

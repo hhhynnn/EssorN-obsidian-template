@@ -200,7 +200,7 @@
   "calendarStatusFiltersMigrated": true,
   "sidebarTimelineRange": {
     "start": 420,
-    "end": 1380
+    "end": 1200
   },
   "viewFilters": {
     "year": {
@@ -297,7 +297,7 @@
   "timelineUsualRanges": {
     "sidebar": {
       "start": 420,
-      "end": 1380
+      "end": 1200
     },
     "calendar": {
       "start": 450,
