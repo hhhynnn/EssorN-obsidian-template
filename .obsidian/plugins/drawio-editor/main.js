@@ -203,7 +203,7 @@
    limitations under the License.
 */
 "use strict";var qi=Object.create;var Wt=Object.defineProperty;var Zi=Object.getOwnPropertyDescriptor;var Hi=Object.getOwnPropertyNames;var Gi=Object.getPrototypeOf,Xi=Object.prototype.hasOwnProperty;var g=(e,n)=>()=>(e&&(n=e(e=0)),n);var K=(e,n)=>{for(var t in n)Wt(e,t,{get:n[t],enumerable:!0})},Nn=(e,n,t,a)=>{if(n&&typeof n=="object"||typeof n=="function")for(let i of Hi(n))!Xi.call(e,i)&&i!==t&&Wt(e,i,{get:()=>n[i],enumerable:!(a=Zi(n,i))||a.enumerable});return e};var kt=(e,n,t)=>(t=e!=null?qi(Gi(e)):{},Nn(n||!e||!e.__esModule?Wt(t,"default",{value:e,enumerable:!0}):t,e)),Ki=e=>Nn(Wt({},"__esModule",{value:!0}),e);var tt,qt=g(()=>{"use strict";tt=class extends Error{constructor(){super("The offline drawio editor isn't installed. Install it in the Drawio plugin settings, or switch the editor source to Online."),this.name="OfflineEditorNotInstalledError"}}});function An(e){return e.phase==="extract"?"Extracting\u2026":e.total?`Downloading\u2026 ${Math.floor(e.received/e.total*100)}%`:`Downloading\u2026 ${(e.received/(1024*1024)).toFixed(1)} MB`}var Zt,Te=g(()=>{"use strict";Zt=class{constructor(){this.state={status:"idle"};this.listener=null}set(n){this.state=n,this.listener?.(n)}subscribe(n){this.listener=n}}});function Mt(e){return e.endsWith("\r")?e.slice(0,-1):e}function Le(e,n){let t=n.trim(),a=[];for(let i=0;i<e.length;i++)if(Vn.test(Mt(e[i]??""))){for(let l=i+1;l<e.length;l++)if(In.test(Mt(e[l]??""))){e.slice(i+1,l).map(Mt).join(`
-`).trim()===t&&a.push({start:i,end:l}),i=l;break}}return a}function Rn(e,n){return Le(e,n)[0]??null}function On(e,n){for(let t=0;t<e.length;t++)if(Vn.test(Mt(e[t]??""))){for(let a=t+1;a<e.length;a++)if(In.test(Mt(e[a]??""))){if(n>=t&&n<=a)return{start:t,end:a};t=a;break}}return null}var Vn,In,Ht=g(()=>{"use strict";Vn=/^\s*(```+|~~~+)\s*drawio\s*$/,In=/^\s*(```+|~~~+)\s*$/});function Gt(e){let n=new URLSearchParams({embed:"1",proto:"json",spin:"1",configure:"1"});return e.libraries&&n.set("libraries","1"),e.dark&&n.set("dark","1"),n.toString()}var H,j,zn,O,Fn,ke,J,T=g(()=>{"use strict";H="drawio-file-view",j="drawio",zn="https://embed.diagrams.net/",O="v31.1.8",Fn=`https://github.com/jgraph/drawio/releases/download/${O}/draw.war`,ke="46389bd60810f9775cd463c9eff4f4f8335f10926d613b0606ad4e978f46d49b",J='<mxfile><diagram id="0" name="Page-1"><mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel></diagram></mxfile>'});function at(e,n,t){for(let a=1;;a++){let i=`${e}${a===1?"":` ${a}`}${n}`;if(!t(i))return i}}var Xt=g(()=>{"use strict"});function Kt(e){let n=e;return typeof n.exportFormat=="function"&&typeof n.writeExport=="function"}var qn=g(()=>{"use strict"});function Ut(e,n){return JSON.stringify({action:"load",xml:e,autosave:1,modified:0,dark:n.dark})}function jt(e,n=2){let t=Number.isFinite(n)&&n>=1&&n<=4?n:2;return JSON.stringify({action:"export",format:e,...e==="png"||e==="xmlpng"?{scale:t}:{}})}function Jt(){return JSON.stringify({action:"status",message:"",modified:!1})}function Bt(){return JSON.stringify({action:"configure",config:{compressXml:!1}})}function Yt(e){if(typeof e!="string")return null;let n;try{n=JSON.parse(e)}catch{return null}return!n||typeof n!="object"||typeof n.event!="string"?null:n}var Ne=g(()=>{"use strict"});var it,Ji,pt,Ae=g(()=>{"use strict";it=require("obsidian");qn();Ne();T();Ji=15e3,pt=class{constructor(n,t,a,i={}){this.container=n;this.source=t;this.deps=a;this.options=i;this.iframe=null;this.onMessage=null;this.origin="";this.acquired=!1;this.destroyed=!1;this.win=window;this.exportPending=!1;this.exportQueued=!1;this.exitAfterExport=!1;this.lastXml=null;this.exportTimer=null;this.exportWriting=!1;this.saveRevision=0;this.writeQueue=Promise.resolve()}async mount(){let n=await this.deps.resolveBaseUrl();if(this.destroyed)return;this.origin=new URL(n).origin;let t=Gt({dark:this.deps.isDark(),libraries:this.deps.showLibraries()}),a=`${n}${n.includes("?")?"&":"?"}${t}`;this.deps.acquireServer(),this.acquired=!0,this.iframe=this.container.createEl("iframe",{cls:"drawio-iframe"}),this.iframe.addEventListener("error",i=>console.error("Drawio: editor iframe failed to load",i)),this.iframe.addEventListener("load",()=>this.rebindIfWindowChanged()),this.iframe.setAttribute("src",a),this.win=this.container.ownerDocument.defaultView??window,this.onMessage=i=>{this.handle(i)},this.win.addEventListener("message",this.onMessage)}rebindIfWindowChanged(){if(this.destroyed)return;let n=this.container.ownerDocument.defaultView;!n||n===this.win||(this.onMessage&&this.win.removeEventListener("message",this.onMessage),this.win=n,this.onMessage&&this.win.addEventListener("message",this.onMessage))}async reload(){if(!this.iframe)return;let n=await this.source.read();this.post(Ut(n,{dark:this.deps.isDark()}))}async handle(n){if(n.source!==this.iframe?.contentWindow||this.origin!=="null"&&n.origin!==this.origin)return;let t=Yt(n.data);if(t)switch(t.event){case"configure":this.post(Bt());break;case"init":{let a;try{a=await this.source.read()}catch(i){new it.Notice("Drawio: failed to read diagram"),console.error(i);break}this.post(Ut(a,{dark:this.deps.isDark()}));break}case"save":case"autosave":{let a=++this.saveRevision;if(Kt(this.source)){this.lastXml=t.xml,t.event==="save"&&t.exit&&(this.exitAfterExport=!0),this.requestExport();break}this.writeQueue=this.writeQueue.then(async()=>{try{await this.source.write(t.xml),!this.destroyed&&a===this.saveRevision&&(this.post(Jt()),t.event==="save"&&t.exit&&this.options.onExit?.())}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}}),await this.writeQueue;break}case"export":{if(!Kt(this.source)||!this.exportPending||this.exportWriting)break;this.clearExportTimer(),this.exportWriting=!0;let a=!1;try{let i=this.source;await this.persist(()=>i.writeExport(t.data)),a=!0}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}if(this.exportWriting=!1,this.exportPending=!1,this.destroyed)break;if(this.exportQueued)this.exportQueued=!1,this.requestExport();else{let i=this.exitAfterExport;this.exitAfterExport=!1,a&&(this.lastXml=null,this.post(Jt()),i&&this.options.onExit?.())}break}case"exit":this.options.onExit?.();break}}requestExport(){if(this.exportPending){this.exportQueued=!0;return}Kt(this.source)&&(this.exportPending=!0,this.clearExportTimer(),this.exportTimer=window.setTimeout(()=>{this.onExportTimeout()},this.options.exportTimeoutMs??Ji),this.post(jt(this.source.exportFormat(),this.deps.pngExportScale?.())))}persist(n){let t=this.writeQueue.then(n);return this.writeQueue=t.catch(()=>{}),t}clearExportTimer(){this.exportTimer!==null&&(window.clearTimeout(this.exportTimer),this.exportTimer=null)}async onExportTimeout(){if(this.destroyed||!this.exportPending)return;this.exportTimer=null,this.exportQueued=!1,this.exportWriting=!0;let n=this.saveRevision,t=this.exitAfterExport;this.exitAfterExport=!1;let a=!1;try{let i=this.lastXml;i!==null&&await this.persist(()=>this.source.write(i)),a=!0,new it.Notice("Drawio: the editor did not return an export \u2014 the diagram data was saved, but the image may be outdated until the next save.")}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}this.exportWriting=!1,this.exportPending=!1,!this.destroyed&&(this.exportQueued?(this.exportQueued=!1,this.exitAfterExport=this.exitAfterExport||t,this.requestExport()):a&&n===this.saveRevision&&(this.lastXml=null,this.post(Jt()),t&&this.options.onExit?.()))}post(n){let t=this.iframe?.contentWindow;if(!t)return;let a=this.origin==="null"?"*":this.origin,i=this.win;if(i&&i!==window&&typeof i.eval=="function")try{i.__drawioPostTarget=t,i.eval(`window.__drawioPostTarget&&window.__drawioPostTarget.postMessage(${JSON.stringify(n)},${JSON.stringify(a)})`);return}catch(l){console.error("Drawio: cross-window post failed, falling back to direct",l)}finally{delete i.__drawioPostTarget}t.postMessage(n,a)}destroy(){if(this.destroyed=!0,this.clearExportTimer(),(this.exportPending||this.exportQueued)&&this.lastXml!==null){let n=this.lastXml;this.persist(()=>this.source.write(n)).catch(t=>{new it.Notice("Drawio: failed to save diagram"),console.error(t)}),this.exportPending=!1,this.exportQueued=!1}this.onMessage&&this.win.removeEventListener("message",this.onMessage),this.onMessage=null,this.iframe=null,this.acquired&&(this.deps.releaseServer(),this.acquired=!1),this.container.empty()}}});var Hn,Zn=g(()=>{Hn=`window.PROXY_URL=window.PROXY_URL||"https://viewer.diagrams.net/proxy";window.STYLE_PATH=window.STYLE_PATH||"https://viewer.diagrams.net/styles";window.SHAPES_PATH=window.SHAPES_PATH||"https://viewer.diagrams.net/shapes";window.STENCIL_PATH=window.STENCIL_PATH||"https://viewer.diagrams.net/stencils";window.DRAW_MATH_URL=window.DRAW_MATH_URL||"https://viewer.diagrams.net/math4/es5";window.GRAPH_IMAGE_PATH=window.GRAPH_IMAGE_PATH||"https://viewer.diagrams.net/img";
+`).trim()===t&&a.push({start:i,end:l}),i=l;break}}return a}function Rn(e,n){return Le(e,n)[0]??null}function On(e,n){for(let t=0;t<e.length;t++)if(Vn.test(Mt(e[t]??""))){for(let a=t+1;a<e.length;a++)if(In.test(Mt(e[a]??""))){if(n>=t&&n<=a)return{start:t,end:a};t=a;break}}return null}var Vn,In,Ht=g(()=>{"use strict";Vn=/^\s*(```+|~~~+)\s*drawio\s*$/,In=/^\s*(```+|~~~+)\s*$/});function Gt(e){let n=new URLSearchParams({embed:"1",proto:"json",spin:"1",configure:"1",noSaveBtn:"1",noExitBtn:"1",saveAndExit:"0"});return e.libraries&&n.set("libraries","1"),e.dark&&n.set("dark","1"),n.toString()}var H,j,zn,O,Fn,ke,J,T=g(()=>{"use strict";H="drawio-file-view",j="drawio",zn="https://embed.diagrams.net/",O="v31.1.8",Fn=`https://github.com/jgraph/drawio/releases/download/${O}/draw.war`,ke="46389bd60810f9775cd463c9eff4f4f8335f10926d613b0606ad4e978f46d49b",J='<mxfile><diagram id="0" name="Page-1"><mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel></diagram></mxfile>'});function at(e,n,t){for(let a=1;;a++){let i=`${e}${a===1?"":` ${a}`}${n}`;if(!t(i))return i}}var Xt=g(()=>{"use strict"});function Kt(e){let n=e;return typeof n.exportFormat=="function"&&typeof n.writeExport=="function"}var qn=g(()=>{"use strict"});function Ut(e,n){return JSON.stringify({action:"load",xml:e,autosave:1,modified:0,dark:n.dark})}function jt(e,n=2){let t=Number.isFinite(n)&&n>=1&&n<=4?n:2;return JSON.stringify({action:"export",format:e,...e==="png"||e==="xmlpng"?{scale:t}:{}})}function Jt(){return JSON.stringify({action:"status",message:"",modified:!1})}function Bt(){return JSON.stringify({action:"configure",config:{compressXml:!1}})}function Yt(e){if(typeof e!="string")return null;let n;try{n=JSON.parse(e)}catch{return null}return!n||typeof n!="object"||typeof n.event!="string"?null:n}var Ne=g(()=>{"use strict"});var it,Ji,pt,Ae=g(()=>{"use strict";it=require("obsidian");qn();Ne();T();Ji=15e3,pt=class{constructor(n,t,a,i={}){this.container=n;this.source=t;this.deps=a;this.options=i;this.iframe=null;this.onMessage=null;this.origin="";this.acquired=!1;this.destroyed=!1;this.win=window;this.exportPending=!1;this.exportQueued=!1;this.exitAfterExport=!1;this.lastXml=null;this.exportTimer=null;this.exportWriting=!1;this.saveRevision=0;this.writeQueue=Promise.resolve()}async mount(){let n=await this.deps.resolveBaseUrl();if(this.destroyed)return;this.origin=new URL(n).origin;let t=Gt({dark:this.deps.isDark(),libraries:this.deps.showLibraries()}),a=`${n}${n.includes("?")?"&":"?"}${t}`;this.deps.acquireServer(),this.acquired=!0,this.iframe=this.container.createEl("iframe",{cls:"drawio-iframe"}),this.iframe.addEventListener("error",i=>console.error("Drawio: editor iframe failed to load",i)),this.iframe.addEventListener("load",()=>this.rebindIfWindowChanged()),this.iframe.setAttribute("src",a),this.win=this.container.ownerDocument.defaultView??window,this.onMessage=i=>{this.handle(i)},this.win.addEventListener("message",this.onMessage)}rebindIfWindowChanged(){if(this.destroyed)return;let n=this.container.ownerDocument.defaultView;!n||n===this.win||(this.onMessage&&this.win.removeEventListener("message",this.onMessage),this.win=n,this.onMessage&&this.win.addEventListener("message",this.onMessage))}async reload(){if(!this.iframe)return;let n=await this.source.read();this.post(Ut(n,{dark:this.deps.isDark()}))}async handle(n){if(n.source!==this.iframe?.contentWindow||this.origin!=="null"&&n.origin!==this.origin)return;let t=Yt(n.data);if(t&&!this.options.onMessage?.(t))switch(t.event){case"configure":this.post(Bt());break;case"init":{let a;try{a=await this.source.read()}catch(i){new it.Notice("Drawio: failed to read diagram"),console.error(i);break}this.post(Ut(a,{dark:this.deps.isDark()}));break}case"save":case"autosave":{let a=++this.saveRevision;if(Kt(this.source)){this.lastXml=t.xml,t.event==="save"&&t.exit&&(this.exitAfterExport=!0),this.requestExport();break}this.writeQueue=this.writeQueue.then(async()=>{try{await this.source.write(t.xml),!this.destroyed&&a===this.saveRevision&&(this.post(Jt()),t.event==="save"&&t.exit&&this.options.onExit?.())}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}}),await this.writeQueue;break}case"export":{if(!Kt(this.source)||!this.exportPending||this.exportWriting)break;this.clearExportTimer(),this.exportWriting=!0;let a=!1;try{let i=this.source;await this.persist(()=>i.writeExport(t.data)),a=!0}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}if(this.exportWriting=!1,this.exportPending=!1,this.destroyed)break;if(this.exportQueued)this.exportQueued=!1,this.requestExport();else{let i=this.exitAfterExport;this.exitAfterExport=!1,a&&(this.lastXml=null,this.post(Jt()),i&&this.options.onExit?.())}break}case"exit":this.options.onExit?.();break}}requestExport(){if(this.exportPending){this.exportQueued=!0;return}Kt(this.source)&&(this.exportPending=!0,this.clearExportTimer(),this.exportTimer=window.setTimeout(()=>{this.onExportTimeout()},this.options.exportTimeoutMs??Ji),this.post(jt(this.source.exportFormat(),this.deps.pngExportScale?.())))}persist(n){let t=this.writeQueue.then(n);return this.writeQueue=t.catch(()=>{}),t}clearExportTimer(){this.exportTimer!==null&&(window.clearTimeout(this.exportTimer),this.exportTimer=null)}async onExportTimeout(){if(this.destroyed||!this.exportPending)return;this.exportTimer=null,this.exportQueued=!1,this.exportWriting=!0;let n=this.saveRevision,t=this.exitAfterExport;this.exitAfterExport=!1;let a=!1;try{let i=this.lastXml;i!==null&&await this.persist(()=>this.source.write(i)),a=!0,new it.Notice("Drawio: the editor did not return an export \u2014 the diagram data was saved, but the image may be outdated until the next save.")}catch(i){new it.Notice("Drawio: failed to save diagram"),console.error(i)}this.exportWriting=!1,this.exportPending=!1,!this.destroyed&&(this.exportQueued?(this.exportQueued=!1,this.exitAfterExport=this.exitAfterExport||t,this.requestExport()):a&&n===this.saveRevision&&(this.lastXml=null,this.post(Jt()),t&&this.options.onExit?.()))}post(n){let t=this.iframe?.contentWindow;if(!t)return;let a=this.origin==="null"?"*":this.origin,i=this.win;if(i&&i!==window&&typeof i.eval=="function")try{i.__drawioPostTarget=t,i.eval(`window.__drawioPostTarget&&window.__drawioPostTarget.postMessage(${JSON.stringify(n)},${JSON.stringify(a)})`);return}catch(l){console.error("Drawio: cross-window post failed, falling back to direct",l)}finally{delete i.__drawioPostTarget}t.postMessage(n,a)}destroy(){if(this.destroyed=!0,this.clearExportTimer(),(this.exportPending||this.exportQueued)&&this.lastXml!==null){let n=this.lastXml;this.persist(()=>this.source.write(n)).catch(t=>{new it.Notice("Drawio: failed to save diagram"),console.error(t)}),this.exportPending=!1,this.exportQueued=!1}this.onMessage&&this.win.removeEventListener("message",this.onMessage),this.onMessage=null,this.iframe=null,this.acquired&&(this.deps.releaseServer(),this.acquired=!1),this.container.empty()}}});var Hn,Zn=g(()=>{Hn=`window.PROXY_URL=window.PROXY_URL||"https://viewer.diagrams.net/proxy";window.STYLE_PATH=window.STYLE_PATH||"https://viewer.diagrams.net/styles";window.SHAPES_PATH=window.SHAPES_PATH||"https://viewer.diagrams.net/shapes";window.STENCIL_PATH=window.STENCIL_PATH||"https://viewer.diagrams.net/stencils";window.DRAW_MATH_URL=window.DRAW_MATH_URL||"https://viewer.diagrams.net/math4/es5";window.GRAPH_IMAGE_PATH=window.GRAPH_IMAGE_PATH||"https://viewer.diagrams.net/img";
 window.mxImageBasePath=window.mxImageBasePath||"https://viewer.diagrams.net/mxgraph/images";window.mxBasePath=window.mxBasePath||"https://viewer.diagrams.net/mxgraph/";window.mxLoadStylesheets=window.mxLoadStylesheets||!1;
 //fgnass.github.com/spin.js#v2.0.0
 !function(a,b){"object"==typeof exports?module.exports=b():"function"==typeof define&&define.amd?define(b):a.Spinner=b()}(this,function(){"use strict";function a(a,b){var c,d=document.createElement(a||"div");for(c in b)d[c]=b[c];return d}function b(a){for(var b=1,c=arguments.length;c>b;b++)a.appendChild(arguments[b]);return a}function c(a,b,c,d){var e=["opacity",b,~~(100*a),c,d].join("-"),f=.01+c/d*100,g=Math.max(1-(1-a)/b*(100-f),a),h=j.substring(0,j.indexOf("Animation")).toLowerCase(),i=h&&"-"+h+"-"||"";return l[e]||(m.insertRule("@"+i+"keyframes "+e+"{0%{opacity:"+g+"}"+f+"%{opacity:"+a+"}"+(f+.01)+"%{opacity:1}"+(f+b)%100+"%{opacity:"+a+"}100%{opacity:"+g+"}}",m.cssRules.length),l[e]=1),e}function d(a,b){var c,d,e=a.style;for(b=b.charAt(0).toUpperCase()+b.slice(1),d=0;d<k.length;d++)if(c=k[d]+b,void 0!==e[c])return c;return void 0!==e[b]?b:void 0}function e(a,b){for(var c in b)a.style[d(a,c)||c]=b[c];return a}function f(a){for(var b=1;b<arguments.length;b++){var c=arguments[b];for(var d in c)void 0===a[d]&&(a[d]=c[d])}return a}function g(a,b){return"string"==typeof a?a:a[b%a.length]}function h(a){this.opts=f(a||{},h.defaults,n)}function i(){function c(b,c){return a("<"+b+' xmlns="urn:schemas-microsoft.com:vml" class="spin-vml">',c)}m.addRule(".spin-vml","behavior:url(#default#VML)"),h.prototype.lines=function(a,d){function f(){return e(c("group",{coordsize:k+" "+k,coordorigin:-j+" "+-j}),{width:k,height:k})}function h(a,h,i){b(m,b(e(f(),{rotation:360/d.lines*a+"deg",left:~~h}),b(e(c("roundrect",{arcsize:d.corners}),{width:j,height:d.width,left:d.radius,top:-d.width>>1,filter:i}),c("fill",{color:g(d.color,a),opacity:d.opacity}),c("stroke",{opacity:0}))))}var i,j=d.length+d.width,k=2*j,l=2*-(d.width+d.length)+"px",m=e(f(),{position:"absolute",top:l,left:l});if(d.shadow)for(i=1;i<=d.lines;i++)h(i,-2,"progid:DXImageTransform.Microsoft.Blur(pixelradius=2,makeshadow=1,shadowopacity=.3)");for(i=1;i<=d.lines;i++)h(i);return b(a,m)},h.prototype.opacity=function(a,b,c,d){var e=a.firstChild;d=d.shadow&&d.lines||0,e&&b+d<e.childNodes.length&&(e=e.childNodes[b+d],e=e&&e.firstChild,e=e&&e.firstChild,e&&(e.opacity=c))}}var j,k=["webkit","Moz","ms","O"],l={},m=function(){var c=a("style",{type:"text/css"});return b(document.getElementsByTagName("head")[0],c),c.sheet||c.styleSheet}(),n={lines:12,length:7,width:5,radius:10,rotate:0,corners:1,color:"#000",direction:1,speed:1,trail:100,opacity:.25,fps:20,zIndex:2e9,className:"spinner",top:"50%",left:"50%",position:"absolute"};h.defaults={},f(h.prototype,{spin:function(b){this.stop();{var c=this,d=c.opts,f=c.el=e(a(0,{className:d.className}),{position:d.position,width:0,zIndex:d.zIndex});d.radius+d.length+d.width}if(b&&(b.insertBefore(f,b.firstChild||null),e(f,{left:d.left,top:d.top})),f.setAttribute("role","progressbar"),c.lines(f,c.opts),!j){var g,h=0,i=(d.lines-1)*(1-d.direction)/2,k=d.fps,l=k/d.speed,m=(1-d.opacity)/(l*d.trail/100),n=l/d.lines;!function o(){h++;for(var a=0;a<d.lines;a++)g=Math.max(1-(h+(d.lines-a)*n)%l*m,d.opacity),c.opacity(f,a*d.direction+i,g,d);c.timeout=c.el&&setTimeout(o,~~(1e3/k))}()}return c},stop:function(){var a=this.el;return a&&(clearTimeout(this.timeout),a.parentNode&&a.parentNode.removeChild(a),this.el=void 0),this},lines:function(d,f){function h(b,c){return e(a(),{position:"absolute",width:f.length+f.width+"px",height:f.width+"px",background:b,boxShadow:c,transformOrigin:"left",transform:"rotate("+~~(360/f.lines*k+f.rotate)+"deg) translate("+f.radius+"px,0)",borderRadius:(f.corners*f.width>>1)+"px"})}for(var i,k=0,l=(f.lines-1)*(1-f.direction)/2;k<f.lines;k++)i=e(a(),{position:"absolute",top:1+~(f.width/2)+"px",transform:f.hwaccel?"translate3d(0,0,0)":"",opacity:f.opacity,animation:j&&c(f.opacity,f.trail,l+k*f.direction,f.lines)+" "+1/f.speed+"s linear infinite"}),f.shadow&&b(i,e(h("#000","0 0 4px #000"),{top:"2px"})),b(d,b(i,h(g(f.color,k),"0 0 1px rgba(0,0,0,.1)")));return d},opacity:function(a,b,c){b<a.childNodes.length&&(a.childNodes[b].style.opacity=c)}});var o=e(a("group"),{behavior:"url(#default#VML)"});return!d(o,"transform")&&o.adj?i():j=d(o,"animation"),h});
@@ -5391,6 +5391,211 @@ P||"undefined"!==typeof jQuery&&m instanceof jQuery||"undefined"!==typeof Elemen
 `).split("\r").join(`
 `).trimEnd(),a=t===""?"```drawio\n```":"```drawio\n"+t+"\n```";return(n.hasTextBefore?`
 `:"")+a+(n.hasTextAfter?`
-`:"")}var Wn={drawioMode:"offline",customDrawioUrl:"",serverPortMin:3e3,serverPortMax:3999,serverIdleTimeout:300,followObsidianTheme:!0,showLibraries:!0,newDiagramLocation:"root",newDiagramFolder:"",newDiagramFormat:"drawio",pngExportScale:2,previewAlignment:"center",readonlyFileView:!1,previewClickAction:"editor",editButtonAction:"editor",webappVersionNoticeShownFor:""};var _t=require("obsidian");Ae();qt();var Qt=class extends _t.Modal{constructor(t,a,i){super(t);this.source=a;this.deps=i;this.editor=null}async onOpen(){this.modalEl.addClass("drawio-modal"),this.titleEl.setText(this.source.title());try{this.editor=new pt(this.contentEl,this.source,this.deps,{onExit:()=>this.close()}),await this.editor.mount()}catch(t){console.error("[drawio] failed to open editor:",t);let a=t instanceof tt?t.message:"Drawio: failed to open editor \u2014 see console (Ctrl+Shift+I)";new _t.Notice(a,8e3),this.contentEl.createDiv({cls:"drawio-error",text:t instanceof Error?t.message:String(t)})}}onClose(){this.editor?.destroy(),this.editor=null,this.contentEl.empty()}};T();var be=class extends w.Plugin{constructor(){super(...arguments);this.server=null;this.webappInstallStatus=new Zt}async onload(){await this.loadSettings();let{registerDrawioCodeBlock:t}=await Promise.resolve().then(()=>(Ia(),Va));if(t(this),w.Platform.isDesktopApp){let{DrawioFileView:r}=await Promise.resolve().then(()=>(za(),Oa)),{DrawioPreviewFileView:s}=await Promise.resolve().then(()=>($e(),_e));this.registerView(H,o=>this.settings.readonlyFileView?new s(o,this):new r(o,this))}else{let{DrawioPreviewFileView:r}=await Promise.resolve().then(()=>($e(),_e));this.registerView(H,s=>new r(s,this))}this.registerExtensions([j],H);let{registerDrawioEmbeds:a,registerDualFormatEmbeds:i}=await Promise.resolve().then(()=>(ni(),ei));a(this),i(this),this.applyPreviewAlignment(),this.registerEvent(this.app.workspace.on("window-open",(r,s)=>{s.document.body.classList.toggle("drawio-align-left",this.settings.previewAlignment==="left")})),this.register(()=>xn(this,!1)),Ri(this),await Oi(this);let{DrawioSettingTab:l}=await Promise.resolve().then(()=>(xi(),fi));this.addSettingTab(new l(this.app,this))}onunload(){this.server?.stop()}async pluginDir(){let t=this.app.vault.adapter;if(t instanceof w.FileSystemAdapter)return(await Promise.resolve().then(()=>kt(require("node:path"),1))).join(t.getBasePath(),this.manifest.dir??"");throw new Error("Drawio plugin requires a desktop (FileSystem) vault")}async isWebappInstalled(){let t=await Promise.resolve().then(()=>kt(require("node:path"),1));return(await Promise.resolve().then(()=>kt(require("node:fs"),1))).existsSync(t.join(await this.pluginDir(),"webapp","index.html"))}async installedWebappVersion(){try{let t=await Promise.resolve().then(()=>kt(require("node:path"),1));return(await Promise.resolve().then(()=>kt(require("node:fs"),1))).readFileSync(t.join(await this.pluginDir(),"webapp","DRAWIO_VERSION"),"utf8").trim()||null}catch{return null}}async resolveBaseUrl(){let t=this.settings.drawioMode;if(t==="custom"&&this.settings.customDrawioUrl)return this.settings.customDrawioUrl;if(t==="offline"){if(!await this.isWebappInstalled())throw new tt;let a=await this.server.ensureStarted();return this.server.touch(),`http://127.0.0.1:${a}/index.html`}return zn}isDark(){return activeDocument.body.hasClass("theme-dark")}previewOpts(){return{dark:this.settings.followObsidianTheme&&this.isDark()}}applyPreviewAlignment(){xn(this,this.settings.previewAlignment==="left")}editorDeps(){return{resolveBaseUrl:()=>this.resolveBaseUrl(),isDark:()=>this.settings.followObsidianTheme&&this.isDark(),showLibraries:()=>this.settings.showLibraries,pngExportScale:()=>this.settings.pngExportScale,acquireServer:()=>this.server.acquire(),releaseServer:()=>this.server.release()}}openEditor(t){new Qt(this.app,t,this.editorDeps()).open()}async loadSettings(){let t=await this.loadData();this.settings=Object.assign({},Wn,t??{})}async saveSettings(){await this.saveData(this.settings)}updateServerIdleTimeout(){this.server?.setIdleMs(this.settings.serverIdleTimeout*1e3)}};function xn(e,n){let t=new Set([activeDocument.body]);e.app.workspace.iterateAllLeaves(a=>{t.add(a.view.containerEl.ownerDocument.body)});for(let a of t)a.classList.toggle("drawio-align-left",n)}function Ri(e){e.addCommand({id:"extract-code-block-to-file",name:"Extract diagram code block to file",checkCallback:n=>{let t=e.app.workspace.getActiveViewOfType(w.MarkdownView);if(!t?.file)return!1;let a=Me(t.editor.getValue(),t.editor.getCursor().line);return a?(n||ur(e,t,a),!0):!1}}),e.addCommand({id:"inline-embed-to-code-block",name:"Convert diagram embed to code block",checkCallback:n=>{let t=e.app.workspace.getActiveViewOfType(w.MarkdownView);if(!t?.file)return!1;let a=Ue(t.editor.getValue(),t.editor.getCursor().line);return a?(n||hr(e,t,a),!0):!1}})}async function ur(e,n,t){let a=n.file;if(a)try{let i=e.app.vault,l=a.parent?.path??"",s=Pn(l==="/"?"":l,a.basename,p=>i.getAbstractFileByPath(p)!==null),o=await i.create(s,t.fileContent),u=e.app.fileManager.generateMarkdownLink(o,a.path),h=u.startsWith("!")?u:`!${u}`,d=n.editor,c=Me(d.getValue(),t.range.from.line);if(!c||c.body!==t.body){new w.Notice(`Drawio: the note changed \u2014 "${o.path}" was created, but the code block was not replaced.`);return}d.replaceRange(h,c.range.from,c.range.to)}catch(i){new w.Notice(`Drawio: could not extract the diagram \u2014 ${String(i)}`)}}async function hr(e,n,t){let a=n.file;if(!a)return;let i=e.app.metadataCache.getFirstLinkpathDest(t.linkpath,a.path);if(!i){new w.Notice(`Drawio: cannot find "${t.linkpath}" in this vault.`);return}try{let l=await e.app.vault.read(i),r=n.editor,s=Ue(r.getValue(),t.range.from.line);if(!s||s.linkpath!==t.linkpath){new w.Notice("Drawio: the note changed \u2014 the embed was not converted.");return}r.replaceRange(Dn(l,s),s.range.from,s.range.to)}catch(l){new w.Notice(`Drawio: could not convert the embed \u2014 ${String(l)}`)}}async function Oi(e){if(!w.Platform.isDesktopApp)return;let{registerDesktopFeatures:n}=await Promise.resolve().then(()=>(Ii(),Vi));await n(e)}
+`:"")}var Wn={drawioMode:"offline",customDrawioUrl:"",serverPortMin:3e3,serverPortMax:3999,serverIdleTimeout:300,followObsidianTheme:!0,showLibraries:!0,newDiagramLocation:"root",newDiagramFolder:"",newDiagramFormat:"drawio",pngExportScale:2,previewAlignment:"center",readonlyFileView:!1,previewClickAction:"editor",editButtonAction:"editor",webappVersionNoticeShownFor:""};var _t=require("obsidian");Ae();qt();
+// Obsidian owns the <img> for .drawio.svg and .drawio.png embeds. Live Preview
+// can keep its old, timestamped src even after the file has been replaced.
+function watchDrawioImages(plugin) {
+  const {vault, workspace} = plugin.app;
+  plugin.registerEvent(vault.on("modify", file => {
+    if (!(file instanceof w.TFile) || !N(file.path)) return;
+    const src = vault.getResourcePath(file);
+    const path = src.split("?")[0];
+    const documents = new Set([document]);
+    workspace.iterateAllLeaves(leaf => documents.add(leaf.view.containerEl.ownerDocument));
+    for (const doc of documents) {
+      for (const image of doc.querySelectorAll('img[src*=".drawio." i]')) {
+        if (image.src !== src && image.src.split("?")[0] === path) image.src = src;
+      }
+    }
+  }));
+}
+
+function confirmDiagramClose(app, title) {
+  return new Promise(resolve => {
+    const dialog = new _t.Modal(app);
+    dialog.setTitle("是否保存更改？");
+    dialog.contentEl.createEl("p", {text: "「" + title + "」有未保存的更改。"});
+    const buttons = dialog.contentEl.createDiv({cls: "modal-button-container"});
+    let choice = "cancel";
+    for (const [value, text] of [["discard", "不保存"], ["cancel", "取消"], ["save", "保存"]]) {
+      const button = buttons.createEl("button", {text});
+      if (value === "save") button.addClass("mod-cta");
+      button.onclick = () => {
+        choice = value;
+        dialog.close();
+      };
+    }
+    dialog.onClose = () => resolve(choice);
+    dialog.open();
+    buttons.querySelector(".mod-cta").focus();
+  });
+}
+
+// Only modal editors use manual saves. Standalone file views retain their
+// TextFileView save lifecycle. All messages pass through the iframe/origin
+// checks in the shared editor before reaching this handler.
+var Qt = class extends _t.Modal {
+  constructor(app, source, deps) {
+    super(app);
+    this.source = source;
+    this.deps = deps;
+    this.revision = 0;
+    this.savedRevision = 0;
+    this.exportId = 0;
+    this.loaded = false;
+    this.closing = false;
+    this.scope.register(["Mod"], "s", () => this.saveShortcut());
+    if (_t.Platform.isMacOS) this.scope.register(["Ctrl"], "s", () => this.saveShortcut());
+  }
+
+  async onOpen() {
+    this.modalEl.addClass("drawio-modal");
+    this.titleEl.setText(this.source.title());
+    try {
+      this.editor = new pt(this.contentEl, this.source, this.deps, {
+        onMessage: message => this.receive(message)
+      });
+      await this.editor.mount();
+    } catch (error) {
+      console.error("[drawio] failed to open editor:", error);
+      const text = error instanceof tt ? error.message : "无法打开 draw.io 编辑器。";
+      new _t.Notice(text, 8000);
+      this.contentEl.createDiv({cls: "drawio-error", text});
+    }
+  }
+
+  receive(message) {
+    switch (message.event) {
+      case "configure":
+        this.editor.post(JSON.stringify({action: "configure", config: {
+          compressXml: false,
+          passThroughKeys: [{key: "s", ctrl: true, command: "save"}, {key: "Escape", command: "close"}]
+        }}));
+        break;
+      case "load":
+        this.loaded = true;
+        break;
+      case "autosave":
+        // Use draw.io's change notifications only to track unsaved edits.
+        this.revision++;
+        break;
+      case "shortcut":
+        if (message.command === "save") this.saveShortcut();
+        if (message.command === "close") this.close();
+        break;
+      case "exit":
+        this.close();
+        break;
+      case "save":
+        if (this.pending?.event === "save") this.pending.resolve(message.xml);
+        else if (this.loaded && !this.closing) this.save(message.xml);
+        break;
+      case "export":
+        if (this.pending?.event === "export" && message.message?.requestId === this.exportId) {
+          this.pending.resolve(message.data);
+        }
+        break;
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  saveShortcut() {
+    if (this.loaded && !this.closing) this.save();
+    return false;
+  }
+
+  // invokeAction also commits text that is still being edited. The returned
+  // XML is only a snapshot. Capturing it for a close check must not write it.
+  capture() {
+    return this.request("save", {action: "invokeAction", actionName: "save"});
+  }
+
+  request(event, action) {
+    return new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        this.pending = null;
+        reject(new Error("Timed out waiting for draw.io " + event));
+      }, 15000);
+      this.pending = {event, resolve: value => {
+        window.clearTimeout(timeout);
+        this.pending = null;
+        resolve(value);
+      }};
+      this.editor.post(JSON.stringify(action));
+    });
+  }
+
+  // Serialize snapshot, image export and disk write as a unit. A close
+  // immediately after Ctrl+S waits for the whole operation.
+  async save(xml) {
+    const task = (this.saving ?? Promise.resolve()).then(() => this.writeDiagram(xml));
+    this.saving = task;
+    try {
+      return await task;
+    } finally {
+      if (this.saving === task) this.saving = null;
+    }
+  }
+
+  async writeDiagram(xml) {
+    try {
+      if (xml === undefined) xml = await this.capture();
+      const revision = this.revision;
+      if (!xml) throw new Error("No diagram data");
+      if (Kt(this.source)) {
+        const request = JSON.parse(jt(this.source.exportFormat(), this.deps.pngExportScale()));
+        request.requestId = ++this.exportId;
+        const data = await this.request("export", request);
+        await this.source.writeExport(data);
+      } else {
+        await this.source.write(xml);
+      }
+      this.savedRevision = revision;
+      if (this.revision === revision) {
+        this.editor.post(Jt());
+        if (!this.closing) new _t.Notice("图表已保存", 1400);
+      }
+      return true;
+    } catch (error) {
+      console.error("[drawio] failed to save diagram:", error);
+      new _t.Notice("图表保存失败，已保留编辑内容，请重试。");
+      return false;
+    }
+  }
+
+  async close() {
+    if (!this.loaded) return super.close();
+    if (this.closing) return;
+    this.closing = true;
+    this.contentEl.inert = true;
+    try {
+      if (this.saving && !(await this.saving)) return;
+      const xml = await this.capture();
+      if (this.savedRevision !== this.revision) {
+        const choice = await confirmDiagramClose(this.app, this.source.title());
+        if (choice === "cancel") return;
+        if (choice === "save" && (!(await this.save(xml)) || this.savedRevision !== this.revision)) return;
+      }
+      super.close();
+    } catch (error) {
+      console.error("[drawio] failed to read diagram:", error);
+      new _t.Notice("暂时无法读取图表，已保留编辑窗口。");
+    } finally {
+      this.closing = false;
+      this.contentEl.inert = false;
+      this.editor?.iframe?.focus();
+    }
+  }
+
+  onClose() {
+    this.loaded = false;
+    this.editor?.destroy();
+    this.editor = null;
+    this.contentEl.empty();
+  }
+};
+T();var be=class extends w.Plugin{constructor(){super(...arguments);this.server=null;this.webappInstallStatus=new Zt}async onload(){await this.loadSettings();let{registerDrawioCodeBlock:t}=await Promise.resolve().then(()=>(Ia(),Va));if(t(this),w.Platform.isDesktopApp){let{DrawioFileView:r}=await Promise.resolve().then(()=>(za(),Oa)),{DrawioPreviewFileView:s}=await Promise.resolve().then(()=>($e(),_e));this.registerView(H,o=>this.settings.readonlyFileView?new s(o,this):new r(o,this))}else{let{DrawioPreviewFileView:r}=await Promise.resolve().then(()=>($e(),_e));this.registerView(H,s=>new r(s,this))}this.registerExtensions([j],H);let{registerDrawioEmbeds:a,registerDualFormatEmbeds:i}=await Promise.resolve().then(()=>(ni(),ei));a(this),i(this),watchDrawioImages(this),this.applyPreviewAlignment(),this.registerEvent(this.app.workspace.on("window-open",(r,s)=>{s.document.body.classList.toggle("drawio-align-left",this.settings.previewAlignment==="left")})),this.register(()=>xn(this,!1)),Ri(this),await Oi(this);let{DrawioSettingTab:l}=await Promise.resolve().then(()=>(xi(),fi));this.addSettingTab(new l(this.app,this))}onunload(){this.server?.stop()}async pluginDir(){let t=this.app.vault.adapter;if(t instanceof w.FileSystemAdapter)return(await Promise.resolve().then(()=>kt(require("node:path"),1))).join(t.getBasePath(),this.manifest.dir??"");throw new Error("Drawio plugin requires a desktop (FileSystem) vault")}async isWebappInstalled(){let t=await Promise.resolve().then(()=>kt(require("node:path"),1));return(await Promise.resolve().then(()=>kt(require("node:fs"),1))).existsSync(t.join(await this.pluginDir(),"webapp","index.html"))}async installedWebappVersion(){try{let t=await Promise.resolve().then(()=>kt(require("node:path"),1));return(await Promise.resolve().then(()=>kt(require("node:fs"),1))).readFileSync(t.join(await this.pluginDir(),"webapp","DRAWIO_VERSION"),"utf8").trim()||null}catch{return null}}async resolveBaseUrl(){let t=this.settings.drawioMode;if(t==="custom"&&this.settings.customDrawioUrl)return this.settings.customDrawioUrl;if(t==="offline"){if(!await this.isWebappInstalled())throw new tt;let a=await this.server.ensureStarted();return this.server.touch(),`http://127.0.0.1:${a}/index.html`}return zn}isDark(){return activeDocument.body.hasClass("theme-dark")}previewOpts(){return{dark:this.settings.followObsidianTheme&&this.isDark()}}applyPreviewAlignment(){xn(this,this.settings.previewAlignment==="left")}editorDeps(){return{resolveBaseUrl:()=>this.resolveBaseUrl(),isDark:()=>this.settings.followObsidianTheme&&this.isDark(),showLibraries:()=>this.settings.showLibraries,pngExportScale:()=>this.settings.pngExportScale,acquireServer:()=>this.server.acquire(),releaseServer:()=>this.server.release()}}openEditor(t){new Qt(this.app,t,this.editorDeps()).open()}async loadSettings(){let t=await this.loadData();this.settings=Object.assign({},Wn,t??{})}async saveSettings(){await this.saveData(this.settings)}updateServerIdleTimeout(){this.server?.setIdleMs(this.settings.serverIdleTimeout*1e3)}};function xn(e,n){let t=new Set([activeDocument.body]);e.app.workspace.iterateAllLeaves(a=>{t.add(a.view.containerEl.ownerDocument.body)});for(let a of t)a.classList.toggle("drawio-align-left",n)}function Ri(e){e.addCommand({id:"extract-code-block-to-file",name:"Extract diagram code block to file",checkCallback:n=>{let t=e.app.workspace.getActiveViewOfType(w.MarkdownView);if(!t?.file)return!1;let a=Me(t.editor.getValue(),t.editor.getCursor().line);return a?(n||ur(e,t,a),!0):!1}}),e.addCommand({id:"inline-embed-to-code-block",name:"Convert diagram embed to code block",checkCallback:n=>{let t=e.app.workspace.getActiveViewOfType(w.MarkdownView);if(!t?.file)return!1;let a=Ue(t.editor.getValue(),t.editor.getCursor().line);return a?(n||hr(e,t,a),!0):!1}})}async function ur(e,n,t){let a=n.file;if(a)try{let i=e.app.vault,l=a.parent?.path??"",s=Pn(l==="/"?"":l,a.basename,p=>i.getAbstractFileByPath(p)!==null),o=await i.create(s,t.fileContent),u=e.app.fileManager.generateMarkdownLink(o,a.path),h=u.startsWith("!")?u:`!${u}`,d=n.editor,c=Me(d.getValue(),t.range.from.line);if(!c||c.body!==t.body){new w.Notice(`Drawio: the note changed \u2014 "${o.path}" was created, but the code block was not replaced.`);return}d.replaceRange(h,c.range.from,c.range.to)}catch(i){new w.Notice(`Drawio: could not extract the diagram \u2014 ${String(i)}`)}}async function hr(e,n,t){let a=n.file;if(!a)return;let i=e.app.metadataCache.getFirstLinkpathDest(t.linkpath,a.path);if(!i){new w.Notice(`Drawio: cannot find "${t.linkpath}" in this vault.`);return}try{let l=await e.app.vault.read(i),r=n.editor,s=Ue(r.getValue(),t.range.from.line);if(!s||s.linkpath!==t.linkpath){new w.Notice("Drawio: the note changed \u2014 the embed was not converted.");return}r.replaceRange(Dn(l,s),s.range.from,s.range.to)}catch(l){new w.Notice(`Drawio: could not convert the embed \u2014 ${String(l)}`)}}async function Oi(e){if(!w.Platform.isDesktopApp)return;let{registerDesktopFeatures:n}=await Promise.resolve().then(()=>(Ii(),Vi));await n(e)}
 
 /* nosourcemap */
