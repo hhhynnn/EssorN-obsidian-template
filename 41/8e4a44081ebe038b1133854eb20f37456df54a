@@ -1,0 +1,119 @@
+.claudian/claudian-settings.example.json
+  s_51c2bea3847e36::t_8049a646fa2a5d 2-9,12-16,23-440,444,448,452-453,455-458
+.obsidian/community-plugins.json
+  s_dba2fdaf86d1a3::t_c8b83078f7c3fa 12-13
+.obsidian/plugins/essorn-calendar/LICENSE
+  s_51c2bea3847e36::t_983dd0d8aeecd9 1-21
+.obsidian/plugins/essorn-calendar/data.json
+  s_19b52ac632194d::t_edc1097367c2fd 1-4
+.obsidian/plugins/essorn-calendar/main.js
+  s_19b52ac632194d::t_c6433efb52112c 1-5288
+.obsidian/plugins/essorn-calendar/manifest.json
+  s_19b52ac632194d::t_d37c6b2ac03a12 1-10
+.obsidian/plugins/essorn-calendar/styles.css
+  s_19b52ac632194d::t_4b61099f4a2e99 1-1556
+.obsidian/plugins/gantt-calendar-personal/main.js
+  s_96fbc259696c1a::t_d63cd7c8d75a3a 21,45,52,77,3447,3469,4211,4234,4318
+.obsidian/plugins/gantt-calendar-personal/styles.css
+  s_3489aa8ec5a634::t_63044a1a4723ec 1046-1050,1068-1074
+.obsidian/plugins/personal-plugin-updates/data.example.json
+  s_51c2bea3847e36::t_0c114170885f1b 1-6
+.obsidian/plugins/personal-plugin-updates/main.js
+  s_96fbc259696c1a::t_b093bb6d15b366 141
+.obsidian/plugins/personal-plugin-updates/manifest.json
+  s_96fbc259696c1a::t_8e5c638dc5cac4 4,6
+.obsidian/plugins/realclaudian-personal/main.js
+  s_389cae3bf68810::t_74e7a3a6286e2d 1343-1356,1439-1443,1588-1712,1729,2087-2098,2744-2749,2818-2961,2972,3005-3007
+.obsidian/plugins/realclaudian-personal/styles.css
+  s_389cae3bf68810::t_a2289c69ea6718 446-479
+.obsidian/plugins/recent-files-obsidian/data.example.json
+  s_51c2bea3847e36::t_bc1515f1e9f9d9 1-6
+.obsidian/plugins/slash-insert-personal/data.example.json
+  s_51c2bea3847e36::t_910dfb873ce2bd 1-21
+.obsidian/plugins/wunderland-calendar-original-preview/.gitignore
+  s_96fbc259696c1a::t_c1602ebbadc3f5 1
+.obsidian/plugins/wunderland-calendar-original-preview/main.js
+  s_96fbc259696c1a::t_57d959c75e599c 1-2202
+.obsidian/plugins/wunderland-calendar-original-preview/manifest.json
+  s_96fbc259696c1a::t_983c7cf7c368b7 1-10
+.obsidian/plugins/wunderland-calendar-original-preview/styles.css
+  s_96fbc259696c1a::t_35990ed49eb0e0 1-561
+.obsidian/plugins/wunderland-calendar/.gitignore
+  s_96fbc259696c1a::t_07a2e7157fda4e 1
+.obsidian/plugins/wunderland-calendar/LICENSE
+  s_51c2bea3847e36::t_edf8729f01c877 1-21
+.obsidian/plugins/wunderland-calendar/main.js
+  s_7c044aaa5418f2::t_c9cba455a3edcd 1-117
+.obsidian/plugins/wunderland-calendar/manifest.json
+  s_96fbc259696c1a::t_4f681b205d3550 1-10
+.obsidian/plugins/wunderland-calendar/styles.css
+  s_3489aa8ec5a634::t_26eac93e9f42ff 1-6488
+.obsidian/workspace.example.json
+  s_51c2bea3847e36::t_615e36074a19f8 1-141
+.obsidian/workspaces.example.json
+  s_51c2bea3847e36::t_97b793f33b42db 1-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "418e4a44081ebe038b1133854eb20f37456df54a",
+  "prompts": {},
+  "sessions": {
+    "s_19b52ac632194d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27ce7-999d-72d3-aeda-6c5f3141e5f0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_3489aa8ec5a634": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27767-c62a-7d13-819c-9e69fa16d5c6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_389cae3bf68810": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a278e4-f6cf-7022-a208-cdb17cc07147",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_51c2bea3847e36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28345-1fa0-7692-9f7b-e3b4d802e104",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_7c044aaa5418f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27ce7-0ad8-76e3-8786-d71aaa6daf9a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_96fbc259696c1a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27762-84db-7d53-84c1-6b854b619850",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_dba2fdaf86d1a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27edd-9b60-7ef1-8687-814b24566d40",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
