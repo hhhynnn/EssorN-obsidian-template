@@ -443,3 +443,37 @@ body.theme-dark :where(.claudian-container, .claudian-model-popover) {
 .claudian-session-new-row > .claudian-back-conversation-btn {
   margin-inline-start: var(--claudian-session-inline-inset);
 }
+
+.claudian-input-info-linked > button.claudian-input-info-refresh {
+  flex: 0 0 20px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin-inline-start: 1px;
+}
+
+.claudian-input-info-refresh svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .claudian-input-info-refresh[aria-busy="true"] svg {
+    animation: claudian-spin .8s linear infinite;
+  }
+}
+
+.claudian-history-menu .claudian-history-search-bar .claudian-history-document-filter[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--interactive-accent) 26%, transparent);
+}
+
+.claudian-history-menu .claudian-history-search-bar .claudian-history-document-filter[aria-pressed="true"] .claudian-session-header-icon {
+  color: var(--interactive-accent);
+}
+
+.claudian-history-menu .claudian-history-search-bar .claudian-history-document-filter:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

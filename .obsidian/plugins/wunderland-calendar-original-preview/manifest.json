@@ -1,0 +1,10 @@
+{
+  "id": "wunderland-calendar-original-preview",
+  "name": "Wunderland Calendar (Trial)",
+  "version": "2.0.2",
+  "minAppVersion": "1.13.0",
+  "description": "Plan Markdown tasks in timelines, calendars, and a yearly activity view. Reschedule, edit, and complete tasks in your vault.",
+  "author": "hhhynnn",
+  "authorUrl": "https://github.com/hhhynnn",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,6 @@
+{
+  "checkoutPath": "$HOME/Data/obsidian/obsidian-custom-plugins",
+  "remote": "git@github.com:hhhynnn/obsidian-custom-plugins.git",
+  "appliedRevision": "fd93cffd4743f1a908869e32a74744c8396758f0",
+  "obsidianCli": "/usr/local/bin/obsidian"
+}

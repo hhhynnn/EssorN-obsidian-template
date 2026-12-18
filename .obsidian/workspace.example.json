@@ -1,0 +1,141 @@
+{
+  "main": {
+    "id": "92da057611967a9d",
+    "type": "split",
+    "children": [
+      {
+        "id": "63a3547817e3e84c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ef031c2f56679f9f",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
+          }
+        ],
+        "currentTab": 0
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "318d39d20ce1eb76",
+    "type": "split",
+    "children": [
+      {
+        "id": "e9ba15304e94d479",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d5f3e1d4ae75979a",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed"
+            }
+          },
+          {
+            "id": "dfe65a90cf31de13",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": true,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search"
+            }
+          },
+          {
+            "id": "5bfca22e009ec759",
+            "type": "leaf",
+            "state": {
+              "type": "recent-files",
+              "state": {},
+              "icon": "clock"
+            }
+          },
+          {
+            "id": "4b8a739a8e77fbf9",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "horizontal",
+    "width": 254.48828125
+  },
+  "right": {
+    "id": "189f4209cb0db751",
+    "type": "split",
+    "children": [
+      {
+        "id": "64c227459259d123",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3717e88cff591220",
+            "type": "leaf",
+            "state": {
+              "type": "claudian-view",
+              "state": {},
+              "icon": "bot"
+            }
+          },
+          {
+            "id": "5051db177ccc8232",
+            "type": "leaf",
+            "state": {
+              "type": "essorn-calendar-timeline",
+              "state": {
+                "tab": "month"
+              },
+              "icon": "calendar-clock"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "horizontal",
+    "width": 355.1171875
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "daily-notes:打开/创建今天的日记": true,
+      "templates:插入模板": true,
+      "command-palette:打开命令面板": true,
+      "audio-recorder:开始/结束录音": false,
+      "drawio-editor:Create new drawio diagram": true,
+      "realclaudian-personal:Open Claudian": false,
+      "wunderland-calendar:Wunderland Calendar": false,
+      "essorn-calendar:打开 EssorN Calendar": false
+    }
+  },
+  "active": "5051db177ccc8232"
+}

@@ -1043,6 +1043,11 @@ button.gc-sidebar__range-save {
   padding: 9px 16px 12px;
 }
 
+.gc-view.gc-view--month {
+  grid-template-rows: auto repeat(6, minmax(min-content, 1fr));
+  overflow-y: auto;
+}
+
 .gc-view--month {
   --gc-month-overdue: #b64754;
   --gc-month-due-soon: #98691e;
@@ -1058,6 +1063,13 @@ button.gc-sidebar__range-save {
   box-sizing: border-box;
   container: gc-month-cell / inline-size;
   padding-inline: 3px;
+}
+
+.gc-month-view__task-more {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding-inline: min(8px, 8cqi);
+  overflow-wrap: anywhere;
 }
 
 .gc-view--month .gc-task-card.gc-task-card--month {

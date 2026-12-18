@@ -1,5 +1,4 @@
 [
-  "calendar",
   "obsidian-tasks-plugin",
   "periodic-notes",
   "recent-files-obsidian",
@@ -7,9 +6,9 @@
   "obsidian-style-settings",
   "drawio-editor",
   "realclaudian-personal",
-  "gantt-calendar-personal",
   "personal-plugin-updates",
   "slash-insert-personal",
   "dream-table-personal",
-  "dragger-personal"
+  "dragger-personal",
+  "essorn-calendar"
 ]

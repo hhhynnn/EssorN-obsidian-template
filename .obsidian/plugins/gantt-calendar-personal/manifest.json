@@ -1,9 +1,9 @@
 {
   "id": "gantt-calendar-personal",
-  "name": "Gantt Calendar（个人版）",
+  "name": "Wunderland Calendar",
   "version": "1.6.2",
   "minAppVersion": "1.13.0",
-  "description": "A powerful visual task management plugin. Visualize and manage tasks created by the Tasks plugin, supporting both emoji and Dataview task formats. Support Feishu Task syncing. Support calendar and task list views.",
+  "description": "Plan and reschedule Markdown tasks in day, week, month, and year views. Organize tasks with tags and a filterable task list.",
   "author": "Sugar",
   "authorUrl": "https://github.com/sustcsugar",
   "isDesktopOnly": false
