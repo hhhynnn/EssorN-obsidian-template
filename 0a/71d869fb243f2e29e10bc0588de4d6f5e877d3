@@ -1,0 +1,51 @@
+.obsidian/community-plugins.json
+  s_bb9b95f07cb515::t_87a702f5fbcf89 13-14
+.obsidian/plugins/essorn-calendar/main.js
+  s_1bebf224dcee68::t_618d4f4b41a560 162-166,429-434,438,443-444,459,896,925,1041-1043,1139,1141,1183,1527,2409,2439,3376-3425,3434-3435,3438,3441,3445,3478-3479,3495,3498,3501,3507,3514,3542-3551,3554-3561,3575,3604,3620,3630-3640,3647,3715,3736,3803,3809,3837,3841,3872-3877,3938,3944-3951,3966,3971-3972,3986,4122-4164,4166,4169-4188,4192,4206-4207,5078,5102-5127,5133,5154-5157,5195-5204,5206-5209,5211-5220,5224-5229,5233-5235,5242-5258,5260-5311,5313,5316-5376,5379,5381-5402,5404-5406,5411-5419,5421-5449
+.obsidian/plugins/essorn-calendar/manifest.json
+  s_1bebf224dcee68::t_59d595744aaa3f 4
+.obsidian/plugins/essorn-calendar/styles.css
+  s_1bebf224dcee68::t_a56f13b88d6fa0 9,42,58,63-64,67-68,515,518-519,521-523,526-527,529,531,533,535-539,541-551,555-556,558,562,565-600,620,623-625,630,634-651,654-656,658-659,661,663,665-676,678-685,687,690,692-701,706-707,709,711-713,1161,1166-1167,1169-1178,1186-1189,1204,1415
+.obsidian/plugins/essorn-pomodoro/LICENSE
+  s_1fcb6d7a419f9d::t_8b2330d88392d4 1-21
+.obsidian/plugins/essorn-pomodoro/main.js
+  s_1fcb6d7a419f9d::t_f5182e98f62e81 1-963
+.obsidian/plugins/essorn-pomodoro/manifest.json
+  s_1fcb6d7a419f9d::t_e016b330d0410d 1-10
+.obsidian/plugins/essorn-pomodoro/styles.css
+  s_1fcb6d7a419f9d::t_5c00ebf32b9931 1-376
+.obsidian/workspace.example.json
+  s_1fcb6d7a419f9d::t_74e302be76a59e 87,91,110-118,124-134,138,142,153-154,157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0a71d869fb243f2e29e10bc0588de4d6f5e877d3",
+  "prompts": {},
+  "sessions": {
+    "s_1bebf224dcee68": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29749-c6d4-7b82-800a-f1fcc962212c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_1fcb6d7a419f9d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29720-7894-7652-a0a6-0abe2437082e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    },
+    "s_bb9b95f07cb515": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e191e47f-05c5-41f5-9e99-217566cf845b",
+        "model": "dongcolor-api/DeepSeek-V4.1-Flash-Local-joybuilder"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
