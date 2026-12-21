@@ -84,11 +84,11 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 0
       }
     ],
     "direction": "horizontal",
-    "width": 254.48828125
+    "width": 278.61328125
   },
   "right": {
     "id": "189f4209cb0db751",
@@ -108,22 +108,38 @@
             }
           },
           {
+            "id": "d9a798939a5497e9",
+            "type": "leaf",
+            "state": {
+              "type": "essorn-calendar-month",
+              "state": {},
+              "icon": "calendar-days"
+            }
+          },
+          {
             "id": "5051db177ccc8232",
             "type": "leaf",
             "state": {
               "type": "essorn-calendar-timeline",
-              "state": {
-                "tab": "month"
-              },
-              "icon": "calendar-clock"
+              "state": {},
+              "icon": "clock"
+            }
+          },
+          {
+            "id": "f5f4d51a54308b2d",
+            "type": "leaf",
+            "state": {
+              "type": "essorn-pomodoro",
+              "state": {},
+              "icon": "essorn-pomodoro-clock"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
-    "width": 355.1171875
+    "width": 282.65234375
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -134,8 +150,9 @@
       "drawio-editor:Create new drawio diagram": true,
       "realclaudian-personal:Open Claudian": false,
       "wunderland-calendar:Wunderland Calendar": false,
-      "essorn-calendar:打开 EssorN Calendar": false
+      "essorn-calendar:打开 EssorN Calendar": false,
+      "essorn-pomodoro:打开番茄钟": false
     }
   },
-  "active": "5051db177ccc8232"
+  "active": "f5f4d51a54308b2d"
 }

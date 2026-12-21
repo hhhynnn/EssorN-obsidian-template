@@ -159,9 +159,11 @@ var labelColor = /^#[a-f\d]{6}$/i;
 function normalizeLabels(value) {
   if (!Array.isArray(value)) return;
   const labels = /* @__PURE__ */ new Map();
-  for (const entry of value) {
-    const name = typeof entry?.name === "string" ? entry.name.trim().replace(/^#/, "") : "";
-    const color = typeof entry?.color === "string" ? entry.color.trim().toUpperCase() : "";
+  const entries = value;
+  for (const entry of entries) {
+    if (!entry || typeof entry !== "object" || !("name" in entry) || typeof entry.name !== "string" || !("color" in entry) || typeof entry.color !== "string") return;
+    const name = entry.name.trim().replace(/^#/, "");
+    const color = entry.color.trim().toUpperCase();
     if (!tagName.test(name) || !labelColor.test(color)) return;
     if (!labels.has(name.toLowerCase())) labels.set(name.toLowerCase(), { name, color });
   }
@@ -424,19 +426,22 @@ function parseTask(raw, line) {
   const tail = tailMatch?.[0] ?? "";
   const core = tail ? body.slice(0, -tail.length) : body;
   const visible = core.replace(taskComment, (comment) => " ".repeat(comment.length));
-  const markers = [...visible.matchAll(/(?<!\S)(?:([➕🛫⏳📅✅❌🔁🔺⏫🔼🔽⏬🆔⛔🏁])\uFE0F?(?=\s|$)|\[([a-zA-Z]+)::\s*([^\]]*)\])/gu)].filter((marker) => marker[1] || isField(marker[2]));
+  const markers = [];
+  for (const marker of visible.matchAll(/(^|\s)(?:([➕🛫⏳📅✅❌🔁🔺⏫🔼🔽⏬🆔⛔🏁])\uFE0F?(?=\s|$)|\[([a-zA-Z]+)::\s*([^\]]*)\])/gu)) {
+    const [rawMarker, separator, emoji, key, inline] = marker;
+    const field = emoji ? markerToField.get(emoji) : isField(key) ? key : void 0;
+    if (field) markers.push({ index: marker.index + separator.length, end: marker.index + rawMarker.length, field, inline });
+  }
   const tokens = [];
   const first = markers[0]?.index ?? core.length;
   for (const [index, marker] of markers.entries()) {
-    const field = marker[1] ? markerToField.get(marker[1]) : marker[2];
-    if (!field) continue;
-    const markerEnd = marker.index + marker[0].length;
+    const { field, end: markerEnd, inline } = marker;
     const remainder = core.slice(markerEnd, markers[index + 1]?.index ?? core.length);
     const trimmed = remainder.trim();
     const hasDate = dateFields.has(field);
     const standalone = ["highest", "high", "medium", "low", "lowest"].includes(field);
-    const value = marker[2] ? marker[3] : hasDate ? dateValue.exec(trimmed)?.[1] ?? "" : standalone ? "" : trimmed;
-    const consumed = marker[2] || standalone ? 0 : hasDate && value ? remainder.length - remainder.trimStart().length + value.length : remainder.trimEnd().length;
+    const value = inline !== void 0 ? inline : hasDate ? dateValue.exec(trimmed)?.[1] ?? "" : standalone ? "" : trimmed;
+    const consumed = inline !== void 0 || standalone ? 0 : hasDate && value ? remainder.length - remainder.trimStart().length + value.length : remainder.trimEnd().length;
     const suffix = remainder.slice(consumed).trimEnd();
     tokens.push({ field, value, raw: core.slice(marker.index, markerEnd + remainder.trimEnd().length), suffix });
   }
@@ -451,7 +456,7 @@ function parseTask(raw, line) {
     title: core.slice(0, first).trim(),
     tail,
     tokens,
-    style: markers.some((marker) => marker[2]) ? "dataview" : "emoji",
+    style: markers.some((marker) => marker.inline !== void 0) ? "dataview" : "emoji",
     start: tokenStamp(tokens, "start") ?? scheduled,
     end: due ?? scheduled,
     endField: due ? "due" : scheduled ? "scheduled" : null
@@ -888,7 +893,7 @@ function placeAllDay(entry, day, minute) {
   };
   return { title, status, start: translate(start), end: translate(end) };
 }
-function arrange(entries, day, window) {
+function arrange(entries, day, window2) {
   const intervals = entries.flatMap((entry) => {
     const interval = onDay(entry, day);
     return interval ? [{ ...entry, start: interval.start, end: interval.end }] : [];
@@ -917,7 +922,7 @@ function arrange(entries, day, window) {
     lanes[lane].push({ ...interval, lane, lanes: 0, span: 1 });
   }
   flush();
-  return result.filter(({ start, end }) => end > window.start && start < window.end).map((block) => ({ ...block, start: Math.max(block.start, window.start), end: Math.min(block.end, window.end) })).sort((a, b) => a.start - b.start || a.lane - b.lane);
+  return result.filter(({ start, end }) => end > window2.start && start < window2.end).map((block) => ({ ...block, start: Math.max(block.start, window2.start), end: Math.min(block.end, window2.end) })).sort((a, b) => a.start - b.start || a.lane - b.lane);
 }
 
 // src/todos.ts
@@ -1033,6 +1038,9 @@ function displayTaskTitle(task, hiddenPrefix) {
 // src/store.ts
 var formatParts = /\[[^\]]*\]|\\.|ggggg|gggg|gg|wo|ww?/g;
 var hasLocalWeek = (format) => (format.match(formatParts) ?? []).some((token) => /^[gw]/.test(token));
+function invalidPathCharacter(char) {
+  return char.charCodeAt(0) < 32 || '\\:*?"<>|'.includes(char);
+}
 var TaskStore = class {
   constructor(app, changed, settings = () => ({})) {
     this.app = app;
@@ -1128,9 +1136,9 @@ var TaskStore = class {
     const description = displayTitle(withoutTaskPrefix(entry.task.title, taskPrefix)).replace(/^🎯\s*/u, "");
     const requested = askName ? await askName() : description.replace(/https?:\/\/\S+/g, "").trim();
     if (requested === void 0) return;
-    const name = requested.replace(/[\\/:*?"<>|\[\]#^\u0000-\u001f]/gu, "-").trim().replace(/^\.+|\.+$/g, "").slice(0, 200);
+    const name = Array.from(requested, (char) => invalidPathCharacter(char) || "/[]#^".includes(char) ? "-" : char).join("").trim().replace(/^\.+|\.+$/g, "").slice(0, 200);
     if (!name) throw new Error(t("Enter a valid note name.", "\u8BF7\u8F93\u5165\u6709\u6548\u7684\u7B14\u8BB0\u540D\u79F0\u3002"));
-    const alias = askName ? description.replace(/[|\[\]]/g, "") : void 0;
+    const alias = askName ? description.replace(/[|[\]]/g, "") : void 0;
     const key = name.toLowerCase();
     const previous = this.taskNoteWrites.get(key);
     const save = (previous?.catch(() => {
@@ -1172,7 +1180,7 @@ var TaskStore = class {
       await vault.process(source, (text) => replaceLine(text, entry.task, updated));
     } catch (error) {
       if (created && vault.getFileByPath(path) === note && await vault.read(note) === body) {
-        await vault.delete(note);
+        await this.app.fileManager.trashFile(note);
       }
       throw error;
     }
@@ -1516,7 +1524,7 @@ function journalDates(name, format, config) {
 }
 function notePath(folder, name) {
   const parts = [folder, name].join("/").split("/").filter(Boolean);
-  if (!name || parts.some((part) => part === "." || part === ".." || /[\\:*?"<>|\u0000-\u001F]/u.test(part))) {
+  if (!name || parts.some((part) => part === "." || part === ".." || [...part].some(invalidPathCharacter))) {
     throw new Error("Journal settings produce an invalid Markdown path.");
   }
   if (!parts[0] || parts[0].startsWith(".")) throw new Error("Choose a journal location inside the vault.");
@@ -2398,11 +2406,10 @@ var TaskNoteNameDialog = class extends import_obsidian5.Modal {
   onOpen() {
     this.setTitle(t("Enter Note Name", "\u8F93\u5165\u7B14\u8BB0\u540D\u79F0"));
     const form = this.contentEl.createEl("form");
-    const input = form.createEl("input", { type: "text", attr: {
+    const input = form.createEl("input", { type: "text", cls: "ecn-dialog-input", attr: {
       required: "",
       placeholder: t("Task title is used as the alias", "\u8BF7\u8F93\u5165\u7B14\u8BB0\u540D\u79F0(\u4EFB\u52A1\u63CF\u8FF0\u4E3A\u7B14\u8BB0\u522B\u540D)")
     } });
-    input.style.width = "100%";
     const buttons = form.createDiv({ cls: "modal-button-container" });
     buttons.createEl("button", { type: "button", text: t("Cancel", "\u53D6\u6D88") }).addEventListener("click", () => this.close());
     buttons.createEl("button", { type: "submit", cls: "mod-cta", text: t("OK", "\u786E\u5B9A") });
@@ -2429,13 +2436,12 @@ var TimelineLabelsDialog = class extends import_obsidian5.Modal {
   onOpen() {
     this.setTitle(t("Edit labels", "\u7F16\u8F91\u6807\u7B7E"));
     const form = this.contentEl.createEl("form");
-    const input = form.createEl("textarea", { attr: {
+    const input = form.createEl("textarea", { cls: "ecn-dialog-input", attr: {
       rows: "6",
       "aria-label": t("Timeline labels", "\u65F6\u95F4\u7EBF\u6807\u7B7E"),
       placeholder: "#task #557FBA"
     } });
     input.value = formatLabels(this.labels);
-    input.style.width = "100%";
     const error = form.createDiv({ cls: "ecn-error", attr: { role: "alert" } });
     const buttons = form.createDiv({ cls: "modal-button-container" });
     buttons.createEl("button", { type: "button", text: t("Cancel", "\u53D6\u6D88") }).addEventListener("click", () => this.close());
@@ -3184,7 +3190,6 @@ function openTaskMenu(doc, anchor, groups) {
       return;
     }
     menu.inert = true;
-    menu.style.pointerEvents = "none";
     const style = win.getComputedStyle(menu);
     const animation = menu.animate([
       { opacity: style.opacity, transform: style.transform },
@@ -3368,8 +3373,57 @@ var CardTooltip = class {
   }
 };
 
+// src/sidebar.ts
+var viewTypes = { month: "essorn-calendar-month", timeline: "essorn-calendar-timeline" };
+var calendarKinds = ["month", "timeline"];
+var CalendarSidebar = class {
+  constructor(workspace) {
+    this.workspace = workspace;
+  }
+  workspace;
+  openingBoth;
+  creating = /* @__PURE__ */ new Map();
+  right(kind) {
+    return this.workspace.getLeavesOfType(viewTypes[kind]).find((leaf) => leaf.getRoot() === this.workspace.rightSplit);
+  }
+  ensure(kind) {
+    const pending = this.creating.get(kind);
+    if (pending) return pending;
+    const current = this.right(kind);
+    if (current) return Promise.resolve(current);
+    const creation = this.create(kind).finally(() => this.creating.delete(kind));
+    this.creating.set(kind, creation);
+    return creation;
+  }
+  async create(kind) {
+    const other = this.right(kind === "month" ? "timeline" : "month")?.getViewState().state;
+    const leaf = this.workspace.getRightLeaf(false);
+    if (!leaf) throw new Error(t("The right sidebar is unavailable.", "\u5F53\u524D\u65E0\u6CD5\u6253\u5F00\u53F3\u4FA7\u680F\u3002"));
+    try {
+      await leaf.setViewState({ type: viewTypes[kind], state: { day: other?.day, month: other?.month } });
+      return leaf;
+    } catch (error) {
+      leaf.detach();
+      throw error;
+    }
+  }
+  openBoth() {
+    this.openingBoth ??= this.restorePair().finally(() => {
+      this.openingBoth = void 0;
+    });
+    return this.openingBoth;
+  }
+  async restorePair() {
+    const month = this.right("month");
+    const timeline = this.right("timeline");
+    const showTimeline = month && (!timeline || timeline.view.containerEl.isShown());
+    const calendar = await this.ensure("month");
+    const clock2 = await this.ensure("timeline");
+    await this.workspace.revealLeaf(showTimeline ? clock2 : calendar);
+  }
+};
+
 // src/timeline.ts
-var VIEW = "essorn-calendar-timeline";
 var allDayTransfer = "application/x-essorn-calendar-task";
 var minimumGridHeight = 728;
 var minimumSlotHeight = 10.86;
@@ -3377,16 +3431,18 @@ var cardToggleDelay = 250;
 var cardOpenWindow = 500;
 var cardEdgeSelector = ".ecn-card-edge";
 var titleSegments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : void 0;
-var TimelineView = class extends import_obsidian9.ItemView {
-  constructor(leaf, host) {
+var CalendarView = class extends import_obsidian9.ItemView {
+  constructor(leaf, host, kind) {
     super(leaf);
     this.host = host;
+    this.kind = kind;
   }
   host;
+  kind;
   hoverPopover = null;
   day = dateKey(/* @__PURE__ */ new Date());
   month = shiftMonth(this.day, 0);
-  tab = "timeline";
+  legacyTab;
   root;
   scroller;
   plane;
@@ -3419,6 +3475,8 @@ var TimelineView = class extends import_obsidian9.ItemView {
   journalPreviewEpoch = 0;
   ticks = /* @__PURE__ */ new Map();
   cardMap = /* @__PURE__ */ new Map();
+  allDayId = `ecn-all-day-${crypto.randomUUID()}`;
+  expandedAllDay;
   allDaySection;
   allDayDrag;
   dropLine;
@@ -3434,26 +3492,26 @@ var TimelineView = class extends import_obsidian9.ItemView {
   busy = /* @__PURE__ */ new Set();
   lastToday = dateKey(/* @__PURE__ */ new Date());
   getViewType() {
-    return VIEW;
+    return viewTypes[this.kind];
   }
   getDisplayText() {
-    return "EssorN Calendar";
+    return this.kind === "month" ? t("Month", "\u6708\u5386") : t("Timeline", "\u65F6\u95F4\u7EBF");
   }
   getIcon() {
-    return "calendar-clock";
+    return this.kind === "month" ? "calendar-days" : "clock";
   }
   get labels() {
     return this.host.settings.labels ?? defaultLabels(chinese);
   }
   getState() {
-    return { day: this.day, month: this.month, tab: this.tab };
+    return { day: this.day, month: this.month };
   }
   async setState(state, result) {
     this.journalNavigationRequest++;
     const validDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && dateKey(calendarDate(value)) === value;
     if (validDate(state.day)) this.day = state.day;
     this.month = shiftMonth(validDate(state.month) ? state.month : this.day, 0);
-    this.tab = state.tab === "month" ? "month" : "timeline";
+    this.legacyTab = state.tab === "month" || state.tab === "timeline" ? state.tab : void 0;
     this.refresh();
     await super.setState(state, result);
   }
@@ -3481,10 +3539,25 @@ var TimelineView = class extends import_obsidian9.ItemView {
     this.registerDomEvent(this.root.doc, "visibilitychange", () => {
       if (!this.root.doc.hidden) this.scheduleClock();
     });
-    this.registerEvent(this.app.workspace.on("file-open", (file) => this.followFile(file)));
-    this.registerEvent(this.app.vault.on("rename", (file, previous) => this.followRenamedFile(file, previous)));
-    void this.followFile(this.app.workspace.getActiveFile());
+    if (this.kind === "month") {
+      this.registerEvent(this.app.workspace.on("file-open", (file) => this.followFile(file)));
+      this.registerEvent(this.app.vault.on("rename", (file, previous) => this.followRenamedFile(file, previous)));
+      void this.followFile(this.app.workspace.getActiveFile());
+    }
+    const visibility = new ResizeObserver(() => {
+      if (this.loaded && !this.root.isShown()) this.onHidden();
+    });
+    visibility.observe(this.root);
+    this.register(() => visibility.disconnect());
     this.scheduleClock();
+  }
+  onHidden() {
+    this.closeJournalPreview();
+    this.cancelPointer();
+    this.endAllDayDrag();
+    this.clearClickMove();
+    this.clearHover();
+    this.rangePopover?.close(false);
   }
   scheduleClock() {
     if (!this.loaded) return;
@@ -3499,7 +3572,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
       if (this.day === this.lastToday) this.day = today;
       this.lastToday = today;
       this.refresh();
-    } else if (this.tab === "timeline") this.drawClock();
+    } else if (this.kind === "timeline") this.drawClock();
   }
   async onClose() {
     this.loaded = false;
@@ -3528,7 +3601,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
   }
   refresh(reason = "layout") {
     if (!this.loaded) return;
-    if (reason === "notes" && this.tab === "month") {
+    if (reason === "notes" && this.kind === "month") {
       this.monthTodos?.update();
       if (this.monthGrid) void this.refreshMonthMarks(this.monthGrid);
       return;
@@ -3544,7 +3617,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
     this.journalNavigationRequest++;
     this.journalPreviewEpoch++;
     this.journalDialog?.close();
-    void this.followFile(this.app.workspace.getActiveFile());
+    if (this.kind === "month") void this.followFile(this.app.workspace.getActiveFile());
     this.refresh();
   }
   addTask() {
@@ -3553,31 +3626,27 @@ var TimelineView = class extends import_obsidian9.ItemView {
     const from = clamp(this.day === dateKey(now) ? snap(now.getHours() * 60 + now.getMinutes()) : hours.start, hours.start, hours.end - STEP);
     this.newTask({ start: from, end: Math.min(hours.end, from + 30) });
   }
-  showTimeline() {
-    this.switchTab("timeline");
-  }
   switchDay(day) {
+    this.selectDay(day);
+    this.host.syncDay(day);
+  }
+  selectDay(day) {
+    const month = shiftMonth(day, 0);
+    if (this.kind === "month") {
+      this.day = day;
+      if (month !== this.month) this.showMonth(month);
+      return;
+    }
+    if (day === this.day) return;
     this.journalNavigationRequest++;
     this.cancelClicks();
     this.cancelPointer();
     this.clearClickMove();
     this.selected.clear();
     this.day = day;
-    this.month = shiftMonth(day, 0);
-    this.tab = "timeline";
+    this.month = month;
     this.app.workspace.requestSaveLayout();
     this.render(false);
-  }
-  switchTab(tab) {
-    if (tab === this.tab) return;
-    this.journalNavigationRequest++;
-    this.closeJournalPreview();
-    this.cancelClicks();
-    this.cancelPointer();
-    this.clearClickMove();
-    this.tab = tab;
-    this.app.workspace.requestSaveLayout();
-    this.render();
   }
   showMonth(month) {
     this.journalNavigationRequest++;
@@ -3612,7 +3681,6 @@ var TimelineView = class extends import_obsidian9.ItemView {
     const selection = await this.host.store.journalDate(file);
     if (!selection || !this.loaded || request !== this.journalNavigationRequest || file !== this.app.workspace.getActiveFile()) return;
     this.highlightJournal(selection);
-    this.switchTab("month");
     this.showMonth(shiftMonth(selection.day, 0));
   }
   async openCurrentWeek() {
@@ -3643,8 +3711,8 @@ var TimelineView = class extends import_obsidian9.ItemView {
         if (!opened || !current()) return;
         this.highlightJournal({ day, period });
         if (period !== "day") return;
-        if (day !== this.day) this.selected.clear();
         this.day = day;
+        this.host.syncDay(day);
         this.app.workspace.requestSaveLayout();
       } finally {
         if (dialog && this.journalDialog === dialog) {
@@ -3665,7 +3733,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
     void this.host.store.findJournal(day, period).then((file) => {
       if (file && this.loaded && epoch === this.journalPreviewEpoch && hovering()) this.app.workspace.trigger("hover-link", {
         event,
-        source: VIEW,
+        source: this.getViewType(),
         hoverParent: this,
         targetEl,
         linktext: file.path,
@@ -3732,13 +3800,13 @@ var TimelineView = class extends import_obsidian9.ItemView {
     this.rangePopover.open(actions, this.scroller, event.detail > 0 && (!pointerType || pointerType === "mouse"));
   }
   render(preserveScroll = true, preserveHover = false) {
-    const anchor = preserveHover && this.tab === "timeline" ? this.tooltip.target : void 0;
+    const anchor = preserveHover && this.kind === "timeline" ? this.tooltip.target : void 0;
     const hovered = anchor?.dataset.ecnHoverTask;
     const hoverBounds = hovered ? anchor?.getBoundingClientRect() : void 0;
     const pointer = anchor && this.hoverPoint;
     const scroll = {
       timeline: preserveScroll ? this.scroller?.scrollTop ?? 0 : 0,
-      prelude: preserveScroll ? this.scroller?.querySelector(".ecn-prelude")?.scrollTop ?? 0 : 0
+      allDay: preserveScroll ? this.allDaySection?.querySelector(".ecn-all-day-rows")?.scrollTop ?? 0 : 0
     };
     const focused = this.root.doc.activeElement?.getAttribute("data-ecn-focus");
     const previousCards = [...this.cardMap.values()];
@@ -3766,34 +3834,11 @@ var TimelineView = class extends import_obsidian9.ItemView {
     this.previewKey = void 0;
     this.hoveredSlot = void 0;
     this.monthGrid = void 0;
-    const hours = this.host.settings.range;
-    const date = calendarDate(this.day);
-    const top = this.root.createDiv({ cls: "ecn-bar" });
-    const tabs = top.createDiv({ cls: "ecn-tabs", attr: { role: "group", "aria-label": t("Calendar views", "\u65E5\u5386\u89C6\u56FE") } });
-    const tabButton = (tab, icon, label2) => {
-      const button = tabs.createEl("button", { type: "button", cls: "ecn-bar-title", attr: {
-        "aria-pressed": String(this.tab === tab),
-        "aria-label": label2,
-        "title": label2,
-        "data-ecn-focus": `tab-${tab}`
-      } });
-      (0, import_obsidian9.setIcon)(button.createSpan({ cls: "ecn-bar-icon" }), icon);
-      button.createSpan({ cls: "ecn-bar-label", text: label2 });
-      button.addEventListener("click", () => this.switchTab(tab));
-    };
-    tabButton("month", "calendar-days", t("Month", "\u6708\u5386"));
-    tabButton("timeline", "clock", t("Timeline", "\u65F6\u95F4\u7EBF"));
-    if (this.tab === "month") {
+    if (this.kind === "month") {
       void this.renderMonth(this.root.createDiv({ cls: "ecn-month-frame" }), this.month, focused);
       return;
     }
-    const actions = top.createDiv({ cls: "ecn-actions" });
-    const label = `${t("Timeline display range", "\u65F6\u95F4\u7EBF\u663E\u793A\u8303\u56F4")} \xB7 ${clock(hours.start)}\u2013${clock(hours.end)}`;
-    const range = this.iconButton(actions, "settings", label, (event) => this.toggleRangePopover(range, actions, event));
-    range.setAttribute("aria-haspopup", "dialog");
-    range.setAttribute("aria-expanded", "false");
-    range.dataset.ecnFocus = "range";
-    this.renderTimeline(scroll, focused, hours, date, previousCards);
+    this.renderTimeline(scroll, focused, this.host.settings.range, calendarDate(this.day), previousCards);
     if (hovered && hoverBounds) this.restoreTooltip(hovered, hoverBounds, pointer);
   }
   restoreTooltip(previousTask, previousBounds, pointer) {
@@ -3824,8 +3869,12 @@ var TimelineView = class extends import_obsidian9.ItemView {
       if (!this.loaded || !this.root.contains(frame)) return;
       this.monthGrid = renderMonth(frame, month, this.activeJournal, options, {
         browse: (date) => this.showMonth(date),
-        open: (day, period, split) => this.openJournal(day, period, split),
-        menu: (day, period, event) => this.journalMenu(day, period, event),
+        open: (day, period, split) => {
+          void this.openJournal(day, period, split);
+        },
+        menu: (day, period, event) => {
+          void this.journalMenu(day, period, event);
+        },
         preview: (day, period, event, button, hovering) => this.previewJournal(day, period, event, button, hovering)
       });
       const panel = this.monthGrid.panel;
@@ -3886,36 +3935,20 @@ var TimelineView = class extends import_obsidian9.ItemView {
     const allDay2 = storedEntries.map((entry) => allDayOn(entry, this.day)).filter((entry) => entry !== null);
     const tasks = [...entries, ...allDay2];
     const done = tasks.filter((entry) => isDone(entry.task.status)).length;
-    const header = this.root.createDiv({ cls: "ecn-header" });
-    const dateRow = header.createDiv({ cls: "ecn-date-row" });
-    dateRow.createEl("h2", { text: new Intl.DateTimeFormat(language, { month: "short", day: "numeric" }).format(date), attr: { title: this.day } });
-    const nav = dateRow.createEl("nav", { cls: "ecn-nav", attr: { "aria-label": t("Browse days", "\u5207\u6362\u65E5\u671F") } });
-    this.iconButton(nav, "chevron-left", t("Previous day", "\u524D\u4E00\u5929"), () => this.switchDay(plusDays(this.day, -1))).dataset.ecnFocus = "previous";
-    const today = nav.createEl("button", { text: t("Today", "\u4ECA\u5929"), cls: "ecn-today", type: "button", attr: { "aria-label": t("Go to today", "\u56DE\u5230\u4ECA\u5929") } });
-    today.dataset.ecnFocus = "today";
-    today.disabled = this.day === dateKey(/* @__PURE__ */ new Date());
-    today.addEventListener("click", () => this.switchDay(dateKey(/* @__PURE__ */ new Date())));
-    this.iconButton(nav, "chevron-right", t("Next day", "\u540E\u4E00\u5929"), () => this.switchDay(plusDays(this.day, 1))).dataset.ecnFocus = "next";
-    const stats = header.createDiv({ cls: "ecn-stats", attr: { "aria-live": "polite" } });
-    const weekday = new Intl.DateTimeFormat(language, { weekday: "long" }).format(date);
-    const planned = stats.createDiv({ cls: "ecn-planned-count" });
-    planned.createSpan({ text: weekday });
-    planned.createSpan({ cls: "ecn-stats-dot", attr: { "aria-hidden": "true" } });
-    planned.createSpan({ text: t(`${tasks.length} planned`, `${tasks.length} \u9879\u5B89\u6392`) });
-    stats.createSpan({ text: t(`${done} done`, `${done} \u9879\u5DF2\u5B8C\u6210`), cls: "ecn-done-count" });
+    this.drawTimelineHeader(date, tasks.length, done, allDay2, scroll.allDay);
     const scroller = this.root.createDiv({ cls: "ecn-scroll" });
     this.scroller = scroller;
     const trackHover = (event) => {
       if (event.pointerType !== "touch") this.hoverPoint = { x: event.clientX, y: event.clientY };
     };
-    scroller.addEventListener("pointerover", trackHover, { capture: true });
-    scroller.addEventListener("pointermove", trackHover, { capture: true });
-    scroller.addEventListener("pointerleave", () => {
-      this.hoverPoint = void 0;
-    });
-    const prelude = scroller.createDiv({ cls: "ecn-prelude" });
-    if (tasks.length === 0) prelude.createDiv({ cls: "ecn-empty", text: t("No tasks on this day", "\u8FD9\u4E00\u5929\u6CA1\u6709\u4EFB\u52A1") });
-    if (allDay2.length) this.drawAllDay(prelude, allDay2);
+    for (const area of [scroller, this.allDaySection]) {
+      area?.addEventListener("pointerover", trackHover, { capture: true });
+      area?.addEventListener("pointermove", trackHover, { capture: true });
+      area?.addEventListener("pointerleave", () => {
+        this.hoverPoint = void 0;
+      });
+    }
+    const empty = tasks.length ? void 0 : scroller.createDiv({ cls: "ecn-empty", text: t("No tasks on this day", "\u8FD9\u4E00\u5929\u6CA1\u6709\u4EFB\u52A1") });
     const surface = scroller.createDiv({ cls: "ecn-surface" });
     const slots = (hours.end - hours.start) / STEP;
     surface.style.setProperty("--ecn-grid-min", `${Math.max(minimumGridHeight, slots * minimumSlotHeight)}px`);
@@ -3930,13 +3963,13 @@ var TimelineView = class extends import_obsidian9.ItemView {
       const height = Math.min(scroller.clientHeight, scroller.getBoundingClientRect().height);
       if (!height) return;
       const padding = scroller.win.getComputedStyle(scroller);
-      const available = height - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom) - prelude.getBoundingClientRect().height;
+      const available = height - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom) - (empty?.getBoundingClientRect().height ?? 0);
       surface.style.setProperty("--ecn-grid-fit", `${Math.max(0, Math.floor(available))}px`);
     };
     fitGrid();
     this.timelineSize = new ResizeObserver((entries2) => {
-      if (!this.loaded || this.tab !== "timeline") return;
-      if (entries2.some(({ target }) => target === scroller || target === prelude)) fitGrid();
+      if (!this.loaded || this.kind !== "timeline") return;
+      if (entries2.some(({ target }) => target === scroller || target === empty)) fitGrid();
       const cards = /* @__PURE__ */ new Set();
       for (const { target } of entries2) {
         if (target === this.plane) {
@@ -3950,7 +3983,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
       for (const card of cards) this.fitCardTime(card);
     });
     this.timelineSize.observe(scroller);
-    this.timelineSize.observe(prelude);
+    if (empty) this.timelineSize.observe(empty);
     this.timelineSize.observe(this.plane);
     this.drawTicks(hours);
     const blocks = arrange(entries, this.day, hours);
@@ -3981,7 +4014,6 @@ var TimelineView = class extends import_obsidian9.ItemView {
     this.plane.addEventListener("pointerleave", clearSlot);
     this.plane.addEventListener("mouseleave", clearSlot);
     scroller.scrollTop = scroll.timeline;
-    prelude.scrollTop = scroll.prelude;
     this.restoreFocus(focused);
   }
   restoreFocus(focused) {
@@ -4087,18 +4119,77 @@ var TimelineView = class extends import_obsidian9.ItemView {
     const required = heading.offsetHeight + time.offsetHeight + parseFloat(card.win.getComputedStyle(time).marginTop);
     time.toggleAttribute("data-fits", width > 0 && width <= content.getBoundingClientRect().width && required <= available);
   }
-  drawAllDay(parent, entries) {
+  drawTimelineHeader(date, total, done, allDay2, scrollTop) {
+    const header = this.root.createDiv({ cls: "ecn-header" });
+    const dateRow = header.createDiv({ cls: "ecn-date-row" });
+    const heading = dateRow.createEl("h2", { text: new Intl.DateTimeFormat(language, { month: "short", day: "numeric" }).format(date), attr: { title: this.day } });
+    heading.createSpan({ cls: "ecn-weekday", text: new Intl.DateTimeFormat(language, { weekday: "short" }).format(date) });
+    const nav = dateRow.createEl("nav", { cls: "ecn-nav", attr: { "aria-label": t("Browse days", "\u5207\u6362\u65E5\u671F") } });
+    this.iconButton(nav, "chevron-left", t("Previous day", "\u524D\u4E00\u5929"), () => this.switchDay(plusDays(this.day, -1))).dataset.ecnFocus = "previous";
+    const today = nav.createEl("button", { text: t("Today", "\u4ECA\u5929"), cls: "ecn-today", type: "button", attr: { "aria-label": t("Go to today", "\u56DE\u5230\u4ECA\u5929") } });
+    today.dataset.ecnFocus = "today";
+    today.disabled = this.day === dateKey(/* @__PURE__ */ new Date());
+    today.addEventListener("click", () => this.switchDay(dateKey(/* @__PURE__ */ new Date())));
+    this.iconButton(nav, "chevron-right", t("Next day", "\u540E\u4E00\u5929"), () => this.switchDay(plusDays(this.day, 1))).dataset.ecnFocus = "next";
+    const stats = header.createDiv({ cls: "ecn-stats" });
+    const progress = stats.createDiv({ cls: "ecn-done-count", attr: { "aria-live": "polite" } });
+    if (total) {
+      const ring = progress.createSpan({ cls: "ecn-progress-ring", attr: { "aria-hidden": "true" } });
+      ring.style.setProperty("--ecn-progress", `${done / total * 100}%`);
+      const ratio = total < 10 ? `${done} / ${total}` : `${done}/${total}`;
+      progress.createSpan({ text: t(`${ratio} done`, total < 100 ? `\u5DF2\u5B8C\u6210 ${ratio} \u9879` : `\u5DF2\u5B8C\u6210 ${ratio}`) });
+    } else {
+      progress.setText(t("No plans", "\u6682\u65E0\u5B89\u6392"));
+    }
+    const tools = stats.createDiv({ cls: "ecn-stats-tools" });
+    if (allDay2.length) this.drawAllDay(tools, allDay2, scrollTop);
+    else this.expandedAllDay = void 0;
+    const hours = this.host.settings.range;
+    const actions = tools.createDiv({ cls: "ecn-actions" });
+    const label = `${t("Timeline display range", "\u65F6\u95F4\u7EBF\u663E\u793A\u8303\u56F4")} \xB7 ${clock(hours.start)}\u2013${clock(hours.end)}`;
+    const range = this.iconButton(actions, "settings", label, (event) => this.toggleRangePopover(range, actions, event));
+    range.setAttribute("aria-haspopup", "dialog");
+    range.setAttribute("aria-expanded", "false");
+    range.dataset.ecnFocus = "range";
+  }
+  drawAllDay(tools, entries, scrollTop) {
+    const toggle = tools.createEl("button", { cls: "ecn-all-day-toggle", attr: {
+      type: "button",
+      "aria-controls": this.allDayId,
+      "data-ecn-focus": "all-day"
+    } });
+    (0, import_obsidian9.setIcon)(toggle.createSpan({ cls: "ecn-all-day-sun", attr: { "aria-hidden": "true" } }), "sun");
+    const caption = toggle.createSpan();
+    const count = t(`All day ${entries.length}`, entries.length < 100 ? `\u5168\u5929 ${entries.length} \u9879` : `\u5168\u5929 ${entries.length}`);
+    (0, import_obsidian9.setIcon)(toggle.createSpan({ cls: "ecn-all-day-arrow", attr: { "aria-hidden": "true" } }), "chevron-down");
     const label = t("All day", "\u5168\u5929");
-    const section = parent.createEl("section", { cls: "ecn-all-day", attr: { "aria-label": label } });
+    const section = this.root.createEl("section", { cls: "ecn-all-day", attr: { id: this.allDayId, "aria-label": label } });
     this.allDaySection = section;
     this.bindAllDayTarget(section, true);
-    section.createDiv({ cls: "ecn-all-day-label", text: label });
-    const rows = section.createDiv({ cls: "ecn-all-day-rows" });
+    const body = section.createDiv({ cls: "ecn-all-day-body" });
+    body.createDiv({ cls: "ecn-all-day-label", text: label });
+    const rows = body.createDiv({ cls: "ecn-all-day-rows" });
+    const setExpanded = (expanded) => {
+      this.expandedAllDay = expanded ? this.day : void 0;
+      section.inert = !expanded;
+      toggle.setAttribute("aria-expanded", String(expanded));
+      caption.setText(expanded ? t("Collapse", "\u6536\u8D77\u5168\u5929") : count);
+      if (expanded && !rows.childElementCount) this.drawAllDayRows(rows, entries);
+    };
+    setExpanded(this.expandedAllDay === this.day);
+    rows.scrollTop = scrollTop;
+    toggle.addEventListener("click", () => {
+      if (this.allDayDrag || this.pointer) return;
+      this.clearHover();
+      setExpanded(section.inert);
+      rows.scrollTop = 0;
+    });
+  }
+  drawAllDayRows(rows, entries) {
     for (const entry of entries) {
       const { task, timeLabel } = entry;
       const title = this.taskTitle(task);
-      const row = rows.createDiv({ cls: "ecn-all-day-row" });
-      const button = row.createEl("button", { cls: "ecn-all-day-button", attr: {
+      const button = rows.createEl("button", { cls: "ecn-all-day-button", attr: {
         type: "button",
         draggable: "true",
         "aria-label": timeLabel ? `${title} \xB7 ${timeLabel}` : title
@@ -4112,8 +4203,8 @@ var TimelineView = class extends import_obsidian9.ItemView {
         applyLabelColor(button, color);
       }
       button.createSpan({ cls: "ecn-all-day-title", text: title });
-      if (fieldValue(task, "repeat")) button.createSpan({ cls: "ecn-all-day-repeat", text: "\u{1F501}", attr: { "aria-hidden": "true" } });
-      if (timeLabel) row.createSpan({ cls: "ecn-all-day-time", text: timeLabel });
+      if (fieldValue(task, "repeat")) (0, import_obsidian9.setIcon)(button.createSpan({ cls: "ecn-all-day-repeat", attr: { "aria-hidden": "true" } }), "repeat");
+      if (timeLabel) button.createSpan({ cls: "ecn-all-day-time", text: timeLabel });
       button.addEventListener("click", () => {
         if (this.allDayDrag) return;
         this.tooltip.clear();
@@ -4984,7 +5075,7 @@ var TimelineView = class extends import_obsidian9.ItemView {
 var EssorNCalendar = class extends import_obsidian10.Plugin {
   preferences = { ...defaults };
   store;
-  opening;
+  sidebar;
   settingsWrite = Promise.resolve();
   async onload() {
     const saved = await this.loadData();
@@ -5008,26 +5099,38 @@ var EssorNCalendar = class extends import_obsidian10.Plugin {
     this.store = new TaskStore(this.app, () => this.refresh("notes"), () => this.preferences);
     const workspaceEvents = this.app.workspace;
     this.registerEvent(workspaceEvents.on("periodic-notes:settings-updated", () => this.refresh("journal-settings")));
-    this.registerView(VIEW, (leaf) => new TimelineView(leaf, {
-      store: this.store,
-      settings: this.preferences,
-      setHours: (range2, usual) => this.setHours(range2, usual),
-      setLabels: (labels) => this.setLabels(labels)
-    }));
-    this.registerHoverLinkSource(VIEW, { display: "EssorN Calendar", defaultMod: true });
-    this.addRibbonIcon("calendar-clock", t("Open EssorN Calendar", "\u6253\u5F00 EssorN Calendar"), () => this.doOpen());
-    this.addCommand({ id: "open-timeline", name: t("Open timeline", "\u6253\u5F00\u65F6\u95F4\u7EBF"), callback: () => this.doOpen("timeline") });
-    this.addCommand({ id: "add-task", name: t("Add a timeline task", "\u6DFB\u52A0\u65F6\u95F4\u7EBF\u4EFB\u52A1"), callback: () => this.doOpen("add") });
-    this.addCommand({ id: "open-current-week", name: t("Open this week\u2019s note", "\u6253\u5F00\u672C\u5468\u5468\u8BB0"), callback: () => this.doOpen("week") });
+    this.sidebar = new CalendarSidebar(this.app.workspace);
+    for (const kind of calendarKinds) {
+      this.registerView(viewTypes[kind], (leaf) => new CalendarView(leaf, {
+        store: this.store,
+        settings: this.preferences,
+        setHours: (range2, usual) => this.setHours(range2, usual),
+        setLabels: (labels) => this.setLabels(labels),
+        syncDay: (day) => {
+          void this.syncDay(kind, day).catch(showError);
+        }
+      }, kind));
+    }
+    this.registerHoverLinkSource(viewTypes.month, { display: "EssorN Calendar", defaultMod: true });
+    this.addRibbonIcon("calendar-clock", t("Open EssorN Calendar", "\u6253\u5F00 EssorN Calendar"), () => this.sidebar.openBoth().catch(showError));
+    this.addCommand({ id: "open-month", name: t("Open month calendar", "\u6253\u5F00\u6708\u5386"), callback: () => this.reveal("month").catch(showError) });
+    this.addCommand({ id: "open-timeline", name: t("Open timeline", "\u6253\u5F00\u65F6\u95F4\u7EBF"), callback: () => this.reveal("timeline").catch(showError) });
+    this.addCommand({
+      id: "add-task",
+      name: t("Add a timeline task", "\u6DFB\u52A0\u65F6\u95F4\u7EBF\u4EFB\u52A1"),
+      callback: () => this.reveal("timeline").then((view) => view?.addTask()).catch(showError)
+    });
+    this.addCommand({
+      id: "open-current-week",
+      name: t("Open this week\u2019s note", "\u6253\u5F00\u672C\u5468\u5468\u8BB0"),
+      callback: () => this.openCurrentWeek().catch(showError)
+    });
     this.addCommand({
       id: "reveal-journal",
       name: t("Reveal the active note in the month calendar", "\u5728\u6708\u5386\u5B9A\u4F4D\u5F53\u524D\u7B14\u8BB0"),
       callback: () => {
         const file = this.app.workspace.getActiveFile();
-        if (!file) return;
-        void this.reveal().then((view) => view?.revealActiveJournal(file)).catch((error) => {
-          new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
-        });
+        if (file) void this.reveal("month").then((view) => view?.revealActiveJournal(file)).catch(showError);
       }
     });
     this.addSettingTab(new CalendarSettings(this.app, this));
@@ -5048,6 +5151,10 @@ var EssorNCalendar = class extends import_obsidian10.Plugin {
         else void this.store.load();
       }));
       void this.store.load();
+      const frame = window.requestAnimationFrame(() => {
+        void this.splitLegacyView().catch(showError);
+      });
+      this.register(() => window.cancelAnimationFrame(frame));
     });
   }
   onunload() {
@@ -5085,202 +5192,261 @@ var EssorNCalendar = class extends import_obsidian10.Plugin {
     this.settingsWrite = write;
     return write;
   }
-  doOpen(action = "reveal") {
-    const current = action === "week" ? this.app.workspace.getLeavesOfType(VIEW)[0]?.view : void 0;
-    const view = current instanceof TimelineView ? Promise.resolve(current) : this.reveal();
-    void view.then((calendar) => {
-      if (action === "week") return calendar?.openCurrentWeek();
-      if (action !== "reveal") calendar?.showTimeline();
-      if (action === "add") calendar?.addTask();
-    }).catch((error) => {
-      new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
-    });
+  async splitLegacyView() {
+    const timeline = this.sidebar.right("timeline");
+    if (!timeline || this.sidebar.right("month")) return;
+    const tab = timeline.view instanceof CalendarView ? timeline.view.legacyTab : timeline.getViewState().state?.tab;
+    if (tab !== "month" && tab !== "timeline") return;
+    const showMonth = tab === "month" && timeline.view.containerEl.isShown();
+    const month = await this.sidebar.ensure("month");
+    await timeline.loadIfDeferred();
+    if (showMonth) await this.app.workspace.revealLeaf(month);
+    this.app.workspace.requestSaveLayout();
   }
-  async reveal() {
-    this.opening ??= this.openTimeline();
-    try {
-      return await this.opening;
-    } finally {
-      this.opening = void 0;
-    }
+  async reveal(kind) {
+    const leaf = await this.sidebar.ensure(kind);
+    await this.app.workspace.revealLeaf(leaf);
+    return leaf.view instanceof CalendarView ? leaf.view : void 0;
   }
-  async openTimeline() {
-    const { workspace } = this.app;
-    let leaf = workspace.getLeavesOfType(VIEW)[0];
-    if (!leaf) {
-      const right = workspace.getRightLeaf(false);
-      if (!right) {
-        new import_obsidian10.Notice(t("The right sidebar is unavailable.", "\u5F53\u524D\u65E0\u6CD5\u6253\u5F00\u53F3\u4FA7\u680F\u3002"));
-        return;
-      }
-      leaf = right;
-      await leaf.setViewState({ type: VIEW, active: true });
-    }
-    await workspace.revealLeaf(leaf);
-    return leaf.view instanceof TimelineView ? leaf.view : void 0;
+  async openCurrentWeek() {
+    const current = calendarKinds.map((kind) => this.sidebar.right(kind)?.view).find((view) => view instanceof CalendarView);
+    const calendar = current ?? await this.reveal("month");
+    await calendar?.openCurrentWeek();
+  }
+  async syncDay(from, day) {
+    const other = this.sidebar.right(from === "month" ? "timeline" : "month");
+    if (!other) return;
+    if (other.isDeferred) await other.loadIfDeferred();
+    if (other.view instanceof CalendarView) other.view.selectDay(day);
   }
   refresh(reason = "layout") {
     if (reason === "journal-settings") this.store.cancelJournalOpen();
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW)) {
-      if (!(leaf.view instanceof TimelineView)) continue;
-      if (reason === "journal-settings") leaf.view.refreshJournalSettings();
-      else leaf.view.refresh(reason);
+    for (const kind of calendarKinds) {
+      for (const leaf of this.app.workspace.getLeavesOfType(viewTypes[kind])) {
+        if (!(leaf.view instanceof CalendarView)) continue;
+        if (reason === "journal-settings") leaf.view.refreshJournalSettings();
+        else leaf.view.refresh(reason);
+      }
     }
   }
 };
+function showError(error) {
+  new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
+}
 var CalendarSettings = class extends import_obsidian10.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
   plugin;
-  display() {
-    this.containerEl.empty();
-    new import_obsidian10.Setting(this.containerEl).setName(t("Daily note task section", "\u65E5\u8BB0\u4EFB\u52A1\u7AE0\u8282")).setDesc(t(
-      "An optional Markdown heading or an existing comment marker. New tasks go beneath it. Leave blank to append to the daily note.",
-      "\u53EF\u586B\u5199 Markdown \u6807\u9898\u6216\u73B0\u6709\u7684\u6CE8\u91CA\u6807\u8BB0\u3002\u65B0\u4EFB\u52A1\u5199\u5728\u8BE5\u7AE0\u8282\u4E0B\uFF0C\u7559\u7A7A\u5219\u8FFD\u52A0\u5230\u65E5\u8BB0\u672B\u5C3E\u3002"
-    )).addText((text) => {
-      text.setPlaceholder("## Agenda").setValue(this.plugin.preferences.heading);
-      text.inputEl.addEventListener("change", () => {
-        void this.plugin.setHeading(text.getValue().trim()).catch((error) => {
-          new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
-        });
-      });
-    });
-    new import_obsidian10.Setting(this.containerEl).setName(t("Timeline task prefix", "\u65F6\u95F4\u7EBF\u4EFB\u52A1\u524D\u7F00")).setDesc(t(
-      "Show only checkboxes whose text begins with this prefix. New timeline tasks get the prefix. Leave blank to show all tasks.",
-      "\u53EA\u663E\u793A\u4EE5\u6B64\u524D\u7F00\u5F00\u5934\u7684\u590D\u9009\u9879\uFF0C\u65B0\u5EFA\u65F6\u95F4\u7EBF\u4EFB\u52A1\u65F6\u81EA\u52A8\u6DFB\u52A0\u6B64\u524D\u7F00\u3002\u7559\u7A7A\u53EF\u663E\u793A\u5168\u90E8\u4EFB\u52A1\u3002"
-    )).addText((field) => {
-      field.setValue(this.plugin.preferences.taskPrefix ?? "").setPlaceholder("\u{1F3AF}");
-      field.inputEl.addEventListener("change", () => {
-        const taskPrefix = normalizeTaskPrefix(field.getValue());
-        void this.plugin.setTaskMarker({ taskPrefix }).catch((error) => this.settingError(error));
-      });
-    });
-    new import_obsidian10.Setting(this.containerEl).setName(t("Show prefix on task cards", "\u5728\u4EFB\u52A1\u5361\u7247\u4E0A\u663E\u793A\u524D\u7F00")).addToggle((field) => field.setValue(this.plugin.preferences.showTaskPrefix !== false).onChange((showTaskPrefix) => this.plugin.setTaskMarker({ showTaskPrefix }).catch((error) => this.settingError(error))));
-    new import_obsidian10.Setting(this.containerEl).setName(t("Timeline labels", "\u65F6\u95F4\u7EBF\u6807\u7B7E")).setDesc(t("Enter one tag and its hex color per line, separated by a space.", "\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6807\u7B7E\u548C\u5341\u516D\u8FDB\u5236\u989C\u8272\uFF0C\u4E2D\u95F4\u7528\u7A7A\u683C\u5206\u9694\u3002")).addTextArea((field) => {
-      field.setValue(formatLabels(this.plugin.preferences.labels ?? defaultLabels(chinese)));
-      field.inputEl.rows = 4;
-      field.inputEl.addEventListener("change", () => {
-        const input = field.getValue();
-        const labels = parseLabelText(input);
-        if (!labels) {
-          new import_obsidian10.Notice(t("Enter a tag and a color such as #task #557FBA on each line.", "\u8BF7\u6309\u300C#\u4EFB\u52A1 #557FBA\u300D\u7684\u683C\u5F0F\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6807\u7B7E\u3002"));
-          return;
+  getSettingDefinitions() {
+    return [
+      {
+        name: t("Daily note task section", "\u65E5\u8BB0\u4EFB\u52A1\u7AE0\u8282"),
+        desc: t(
+          "An optional Markdown heading or an existing comment marker. New tasks go beneath it. Leave blank to append to the daily note.",
+          "\u53EF\u586B\u5199 Markdown \u6807\u9898\u6216\u73B0\u6709\u7684\u6CE8\u91CA\u6807\u8BB0\u3002\u65B0\u4EFB\u52A1\u5199\u5728\u8BE5\u7AE0\u8282\u4E0B\uFF0C\u7559\u7A7A\u5219\u8FFD\u52A0\u5230\u65E5\u8BB0\u672B\u5C3E\u3002"
+        ),
+        render: (setting) => {
+          setting.addText((text) => {
+            text.setPlaceholder("## Agenda").setValue(this.plugin.preferences.heading);
+            text.inputEl.addEventListener("change", () => {
+              void this.plugin.setHeading(text.getValue().trim()).catch((error) => {
+                new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
+              });
+            });
+          });
         }
-        void this.plugin.setLabels(labels).then(() => {
-          if (field.getValue() === input) field.setValue(formatLabels(labels));
-        }).catch((error) => {
-          new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
-        });
-      });
-    });
-    new import_obsidian10.Setting(this.containerEl).setName(t("Month calendar", "\u6708\u5386")).setHeading();
-    this.displayMonthSettings();
-    const weekly = this.containerEl.createDiv();
-    void this.displayWeeklyNotes(weekly).catch((error) => this.settingError(error));
+      },
+      {
+        name: t("Timeline task prefix", "\u65F6\u95F4\u7EBF\u4EFB\u52A1\u524D\u7F00"),
+        desc: t(
+          "Show only checkboxes whose text begins with this prefix. New timeline tasks get the prefix. Leave blank to show all tasks.",
+          "\u53EA\u663E\u793A\u4EE5\u6B64\u524D\u7F00\u5F00\u5934\u7684\u590D\u9009\u9879\uFF0C\u65B0\u5EFA\u65F6\u95F4\u7EBF\u4EFB\u52A1\u65F6\u81EA\u52A8\u6DFB\u52A0\u6B64\u524D\u7F00\u3002\u7559\u7A7A\u53EF\u663E\u793A\u5168\u90E8\u4EFB\u52A1\u3002"
+        ),
+        render: (setting) => {
+          setting.addText((field) => {
+            field.setValue(this.plugin.preferences.taskPrefix ?? "").setPlaceholder("\u{1F3AF}");
+            field.inputEl.addEventListener("change", () => {
+              const taskPrefix = normalizeTaskPrefix(field.getValue());
+              void this.plugin.setTaskMarker({ taskPrefix }).catch((error) => this.settingError(error));
+            });
+          });
+        }
+      },
+      {
+        name: t("Show prefix on task cards", "\u5728\u4EFB\u52A1\u5361\u7247\u4E0A\u663E\u793A\u524D\u7F00"),
+        render: (setting) => {
+          setting.addToggle((field) => field.setValue(this.plugin.preferences.showTaskPrefix !== false).onChange((showTaskPrefix) => this.plugin.setTaskMarker({ showTaskPrefix }).catch((error) => this.settingError(error))));
+        }
+      },
+      {
+        name: t("Timeline labels", "\u65F6\u95F4\u7EBF\u6807\u7B7E"),
+        desc: t("Enter one tag and its hex color per line, separated by a space.", "\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6807\u7B7E\u548C\u5341\u516D\u8FDB\u5236\u989C\u8272\uFF0C\u4E2D\u95F4\u7528\u7A7A\u683C\u5206\u9694\u3002"),
+        render: (setting) => {
+          setting.addTextArea((field) => {
+            field.setValue(formatLabels(this.plugin.preferences.labels ?? defaultLabels(chinese)));
+            field.inputEl.rows = 4;
+            field.inputEl.addEventListener("change", () => {
+              const input = field.getValue();
+              const labels = parseLabelText(input);
+              if (!labels) {
+                new import_obsidian10.Notice(t("Enter a tag and a color such as #task #557FBA on each line.", "\u8BF7\u6309\u300C#\u4EFB\u52A1 #557FBA\u300D\u7684\u683C\u5F0F\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6807\u7B7E\u3002"));
+                return;
+              }
+              void this.plugin.setLabels(labels).then(() => {
+                if (field.getValue() === input) field.setValue(formatLabels(labels));
+              }).catch((error) => {
+                new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
+              });
+            });
+          });
+        }
+      },
+      {
+        type: "group",
+        heading: t("Month calendar", "\u6708\u5386"),
+        items: [...this.monthDefinitions(), ...this.weeklyDefinitions()]
+      }
+    ];
   }
-  displayMonthSettings() {
+  monthDefinitions() {
     const inherit = t("Follow Calendar", "\u6CBF\u7528 Calendar");
     const saved = () => this.plugin.preferences.monthSettings;
-    new import_obsidian10.Setting(this.containerEl).setName(t("Words per dot", "\u6BCF\u4E2A\u5706\u70B9\u7684\u5B57\u6570")).setDesc(t(
-      "Use 0 to hide solid dots. Leave blank to use Calendar settings or the default of 250.",
-      "\u8BBE\u4E3A 0 \u53EF\u9690\u85CF\u5B9E\u5FC3\u5706\u70B9\u3002\u7559\u7A7A\u65F6\u6CBF\u7528 Calendar \u8BBE\u7F6E\uFF0C\u7F3A\u7701\u503C\u4E3A 250\u3002"
-    )).addText((field) => {
-      const read = () => saved()?.wordsPerDot?.toString() ?? "";
-      field.inputEl.type = "number";
-      field.inputEl.min = "0";
-      field.inputEl.step = "any";
-      field.setValue(read()).setPlaceholder(inherit);
-      field.inputEl.addEventListener("change", () => {
-        if (!field.inputEl.validity.valid) {
-          field.setValue(read());
-          new import_obsidian10.Notice(t("Enter zero or a positive number.", "\u8BF7\u8F93\u5165\u96F6\u6216\u6B63\u6570\u3002"));
-          return;
+    return [
+      {
+        name: t("Words per dot", "\u6BCF\u4E2A\u5706\u70B9\u7684\u5B57\u6570"),
+        desc: t(
+          "Use 0 to hide solid dots. Leave blank to use Calendar settings or the default of 250.",
+          "\u8BBE\u4E3A 0 \u53EF\u9690\u85CF\u5B9E\u5FC3\u5706\u70B9\u3002\u7559\u7A7A\u65F6\u6CBF\u7528 Calendar \u8BBE\u7F6E\uFF0C\u7F3A\u7701\u503C\u4E3A 250\u3002"
+        ),
+        render: (setting) => {
+          setting.addText((field) => {
+            const read = () => saved()?.wordsPerDot?.toString() ?? "";
+            field.inputEl.type = "number";
+            field.inputEl.min = "0";
+            field.inputEl.step = "any";
+            field.setValue(read()).setPlaceholder(inherit);
+            field.inputEl.addEventListener("change", () => {
+              if (!field.inputEl.validity.valid) {
+                field.setValue(read());
+                new import_obsidian10.Notice(t("Enter zero or a positive number.", "\u8BF7\u8F93\u5165\u96F6\u6216\u6B63\u6570\u3002"));
+                return;
+              }
+              const text = field.getValue();
+              const wordsPerDot = text === "" ? void 0 : Number(text);
+              void this.plugin.setMonthSettings({ wordsPerDot }).catch((error) => {
+                field.setValue(read());
+                this.settingError(error);
+              });
+            });
+          });
         }
-        const text = field.getValue();
-        const wordsPerDot = text === "" ? void 0 : Number(text);
-        void this.plugin.setMonthSettings({ wordsPerDot }).catch((error) => {
-          field.setValue(read());
-          this.settingError(error);
-        });
-      });
-    });
-    new import_obsidian10.Setting(this.containerEl).setName(t("First day of the week", "\u6BCF\u5468\u8D77\u59CB\u65E5")).setDesc(t(
-      "Applies to the month grid and localized week numbers in weekly notes. ISO formats retain ISO numbering.",
-      "\u7528\u4E8E\u6708\u5386\u6392\u5217\u548C\u5468\u8BB0\u4E2D\u7684\u672C\u5730\u5468\u6570\u3002ISO \u5468\u683C\u5F0F\u7EE7\u7EED\u4F7F\u7528 ISO \u7F16\u53F7\u3002"
-    )).addDropdown((field) => {
-      field.addOption("", inherit).addOption("locale", t("Locale default", "\u6309\u8BED\u8A00\u9ED8\u8BA4\u8BBE\u7F6E"));
-      const labels = ["\u661F\u671F\u65E5", "\u661F\u671F\u4E00", "\u661F\u671F\u4E8C", "\u661F\u671F\u4E09", "\u661F\u671F\u56DB", "\u661F\u671F\u4E94", "\u661F\u671F\u516D"];
-      weekdays.forEach((day, index) => field.addOption(day, t(day[0].toUpperCase() + day.slice(1), labels[index])));
-      field.setValue(saved()?.weekStart ?? "").onChange((value) => this.plugin.setMonthSettings({ weekStart: value ? value : void 0 }).catch((error) => {
-        field.setValue(saved()?.weekStart ?? "");
-        this.settingError(error);
-      }));
-    });
-    new import_obsidian10.Setting(this.containerEl).setName(t("Month calendar language", "\u6708\u5386\u663E\u793A\u8BED\u8A00")).addDropdown((field) => {
-      field.addOption("", inherit).addOption("system-default", t("Obsidian language", "\u4F7F\u7528 Obsidian \u8BED\u8A00"));
-      for (const locale of import_obsidian10.moment.locales().sort()) {
-        if (normalizeMonthSettings({ locale })?.locale === locale) field.addOption(locale, locale);
+      },
+      {
+        name: t("First day of the week", "\u6BCF\u5468\u8D77\u59CB\u65E5"),
+        desc: t(
+          "Applies to the month grid and localized week numbers in weekly notes. ISO formats retain ISO numbering.",
+          "\u7528\u4E8E\u6708\u5386\u6392\u5217\u548C\u5468\u8BB0\u4E2D\u7684\u672C\u5730\u5468\u6570\u3002ISO \u5468\u683C\u5F0F\u7EE7\u7EED\u4F7F\u7528 ISO \u7F16\u53F7\u3002"
+        ),
+        render: (setting) => {
+          setting.addDropdown((field) => {
+            field.addOption("", inherit).addOption("locale", t("Locale default", "\u6309\u8BED\u8A00\u9ED8\u8BA4\u8BBE\u7F6E"));
+            const labels = ["\u661F\u671F\u65E5", "\u661F\u671F\u4E00", "\u661F\u671F\u4E8C", "\u661F\u671F\u4E09", "\u661F\u671F\u56DB", "\u661F\u671F\u4E94", "\u661F\u671F\u516D"];
+            weekdays.forEach((day, index) => field.addOption(day, t(day[0].toUpperCase() + day.slice(1), labels[index])));
+            field.setValue(saved()?.weekStart ?? "").onChange((value) => this.plugin.setMonthSettings({ weekStart: value ? value : void 0 }).catch((error) => {
+              field.setValue(saved()?.weekStart ?? "");
+              this.settingError(error);
+            }));
+          });
+        }
+      },
+      {
+        name: t("Month calendar language", "\u6708\u5386\u663E\u793A\u8BED\u8A00"),
+        render: (setting) => {
+          setting.addDropdown((field) => {
+            field.addOption("", inherit).addOption("system-default", t("Obsidian language", "\u4F7F\u7528 Obsidian \u8BED\u8A00"));
+            for (const locale of import_obsidian10.moment.locales().sort()) {
+              if (normalizeMonthSettings({ locale })?.locale === locale) field.addOption(locale, locale);
+            }
+            field.setValue(saved()?.locale ?? "").onChange((value) => this.plugin.setMonthSettings({ locale: value || void 0 }).catch((error) => {
+              field.setValue(saved()?.locale ?? "");
+              this.settingError(error);
+            }));
+          });
+        }
       }
-      field.setValue(saved()?.locale ?? "").onChange((value) => this.plugin.setMonthSettings({ locale: value || void 0 }).catch((error) => {
-        field.setValue(saved()?.locale ?? "");
-        this.settingError(error);
-      }));
-    });
+    ];
   }
-  async displayWeeklyNotes(section) {
-    const settings = await this.plugin.store.weeklyNoteSettings();
-    if (section.parentElement !== this.containerEl) return;
-    const independent = this.plugin.preferences.weeklyNotes !== void 0;
-    section.empty();
-    new import_obsidian10.Setting(section).setName(t("Configure weekly notes in EssorN Calendar", "\u5728 EssorN Calendar \u4E2D\u8BBE\u7F6E\u5468\u8BB0")).setDesc(t(
-      "When off, the month calendar uses the weekly settings from Periodic Notes or Calendar, if available.",
-      "\u5173\u95ED\u65F6\uFF0C\u6708\u5386\u6CBF\u7528 Periodic Notes \u6216 Calendar \u4E2D\u5DF2\u6709\u7684\u5468\u8BB0\u8BBE\u7F6E\u3002"
-    )).addToggle((field) => field.setValue(independent).onChange(async (enabled) => {
-      field.setDisabled(true);
-      try {
-        await this.plugin.setWeeklyNotes(enabled ? settings : void 0);
-        await this.displayWeeklyNotes(section);
-      } catch (error) {
-        field.setValue(this.plugin.preferences.weeklyNotes !== void 0);
-        this.settingError(error);
-      } finally {
-        field.setDisabled(false);
+  weeklyDefinitions() {
+    const saved = this.plugin.preferences.weeklyNotes;
+    const configure = {
+      name: t("Configure weekly notes in EssorN Calendar", "\u5728 EssorN Calendar \u4E2D\u8BBE\u7F6E\u5468\u8BB0"),
+      desc: t(
+        "When off, the month calendar uses the weekly settings from Periodic Notes or Calendar, if available.",
+        "\u5173\u95ED\u65F6\uFF0C\u6708\u5386\u6CBF\u7528 Periodic Notes \u6216 Calendar \u4E2D\u5DF2\u6709\u7684\u5468\u8BB0\u8BBE\u7F6E\u3002"
+      ),
+      render: (setting) => {
+        setting.addToggle((field) => field.setValue(saved !== void 0).onChange(async (enabled) => {
+          field.setDisabled(true);
+          try {
+            const next = enabled ? await this.plugin.store.weeklyNoteSettings() : void 0;
+            await this.plugin.setWeeklyNotes(next);
+            this.update();
+          } catch (error) {
+            field.setValue(this.plugin.preferences.weeklyNotes !== void 0);
+            this.settingError(error);
+          } finally {
+            field.setDisabled(false);
+          }
+        }));
       }
-    }));
-    if (!independent) return;
+    };
+    if (!saved) return [configure];
+    const settings = { ...saved };
     const update = (changes) => {
       Object.assign(settings, changes);
       return this.plugin.setWeeklyNotes({ ...settings }).catch((error) => this.settingError(error));
     };
-    const addTextSetting = (key, name, desc, placeholder) => {
-      new import_obsidian10.Setting(section).setName(name).setDesc(desc).addText((field) => {
-        field.setValue(settings[key]).setPlaceholder(placeholder);
-        field.inputEl.addEventListener("change", () => {
-          void update({ [key]: field.getValue() });
+    const textSetting2 = (key, name, desc, placeholder) => ({
+      name,
+      desc,
+      render: (setting) => {
+        setting.addText((field) => {
+          field.setValue(settings[key]).setPlaceholder(placeholder);
+          field.inputEl.addEventListener("change", () => {
+            void update({ [key]: field.getValue() });
+          });
         });
-      });
-    };
-    addTextSetting(
-      "folder",
-      t("Weekly note folder", "\u5468\u8BB0\u76EE\u5F55"),
-      t("Vault-relative folder. Leave blank to use the vault root.", "\u586B\u5199\u5E93\u5185\u76EE\u5F55\u8DEF\u5F84\u3002\u7559\u7A7A\u5219\u5B58\u5230\u5E93\u6839\u76EE\u5F55\u3002"),
-      "Weekly"
-    );
-    addTextSetting(
-      "format",
-      t("Weekly note format", "\u5468\u8BB0\u6587\u4EF6\u540D\u683C\u5F0F"),
-      t("Moment date format. Use slashes for subfolders.", "\u4F7F\u7528 Moment \u65E5\u671F\u683C\u5F0F\uFF0C\u53EF\u7528\u659C\u6760\u6307\u5B9A\u5B50\u76EE\u5F55\u3002"),
-      "GGGG-[W]WW"
-    );
-    addTextSetting(
-      "template",
-      t("Weekly note template", "\u5468\u8BB0\u6A21\u677F"),
-      t("Path to the template note. Leave blank to create an empty note.", "\u586B\u5199\u6A21\u677F\u7B14\u8BB0\u8DEF\u5F84\u3002\u7559\u7A7A\u5219\u521B\u5EFA\u7A7A\u767D\u5468\u8BB0\u3002"),
-      "Templates/Weekly.md"
-    );
-    new import_obsidian10.Setting(section).setName(t("Show week numbers", "\u663E\u793A\u5468\u6570")).addToggle((field) => field.setValue(settings.showWeeks).onChange((showWeeks) => update({ showWeeks })));
+      }
+    });
+    return [
+      configure,
+      textSetting2(
+        "folder",
+        t("Weekly note folder", "\u5468\u8BB0\u76EE\u5F55"),
+        t("Vault-relative folder. Leave blank to use the vault root.", "\u586B\u5199\u5E93\u5185\u76EE\u5F55\u8DEF\u5F84\u3002\u7559\u7A7A\u5219\u5B58\u5230\u5E93\u6839\u76EE\u5F55\u3002"),
+        "Weekly"
+      ),
+      textSetting2(
+        "format",
+        t("Weekly note format", "\u5468\u8BB0\u6587\u4EF6\u540D\u683C\u5F0F"),
+        t("Moment date format. Use slashes for subfolders.", "\u4F7F\u7528 Moment \u65E5\u671F\u683C\u5F0F\uFF0C\u53EF\u7528\u659C\u6760\u6307\u5B9A\u5B50\u76EE\u5F55\u3002"),
+        "GGGG-[W]WW"
+      ),
+      textSetting2(
+        "template",
+        t("Weekly note template", "\u5468\u8BB0\u6A21\u677F"),
+        t("Path to the template note. Leave blank to create an empty note.", "\u586B\u5199\u6A21\u677F\u7B14\u8BB0\u8DEF\u5F84\u3002\u7559\u7A7A\u5219\u521B\u5EFA\u7A7A\u767D\u5468\u8BB0\u3002"),
+        "Templates/Weekly.md"
+      ),
+      {
+        name: t("Show week numbers", "\u663E\u793A\u5468\u6570"),
+        render: (setting) => {
+          setting.addToggle((field) => field.setValue(settings.showWeeks).onChange((showWeeks) => update({ showWeeks })));
+        }
+      }
+    ];
   }
   settingError(error) {
     new import_obsidian10.Notice(error instanceof Error ? error.message : String(error));
