@@ -17911,6 +17911,30 @@ function childEditor(form, heading, controls, refresh, overlay, drag) {
     }
   };
 }
+function taskLine(value) {
+  return value.trim().replace(/\s*\n\s*/g, " ");
+}
+function sizeTaskTitle(title, heading, signal) {
+  if (typeof ResizeObserver === "undefined") return;
+  if (!CSS.supports("field-sizing: content")) {
+    const fitRows = () => {
+      const top = title.scrollTop;
+      title.rows = 1;
+      const line = parseFloat(title.win.getComputedStyle(title).lineHeight);
+      title.rows = Math.max(1, Math.round(title.scrollHeight / line));
+      title.scrollTop = top;
+    };
+    fitRows();
+    title.addEventListener("input", fitRows, { signal });
+    title.win.addEventListener("resize", fitRows, { signal });
+  }
+  const size = new ResizeObserver(([entry]) => {
+    const height = entry.contentRect.height;
+    if (height > 0) heading.style.setProperty("--ecn-title-height", height + "px");
+  });
+  size.observe(title);
+  signal.addEventListener("abort", () => size.disconnect(), { once: true });
+}
 var TaskDialog = class extends import_obsidian14.Modal {
   constructor(app, initial, save, existing, remove, controls) {
     super(app);
@@ -17944,11 +17968,13 @@ var TaskDialog = class extends import_obsidian14.Modal {
     const controls = this.controls;
     let schedule = { start: this.initial.start, end: this.initial.end };
     const children = controls && !child ? childEditor(hero, heading, controls, () => refreshDates(schedule), this.containerEl, this.childDrag) : void 0;
+    const descriptionId = `ecn-description-${crypto.randomUUID()}`;
+    heading.createSpan({ text: t("Description", "\u4EFB\u52A1\u63CF\u8FF0"), attr: { id: descriptionId, hidden: "" } });
     const title = heading.createEl("textarea", { cls: "ecn-edit-title", attr: {
       rows: "1",
       required: "",
       placeholder: t("Enter task description\u2026", "\u8F93\u5165\u4EFB\u52A1\u63CF\u8FF0\u2026"),
-      "aria-label": t("Description", "\u4EFB\u52A1\u63CF\u8FF0")
+      "aria-labelledby": descriptionId
     } });
     let originalTitle = this.existing ? editorTaskDescription(this.existing, controls?.settings.taskPrefix, this.initial.titleOnly) : withoutTaskTags(this.initial.title);
     let originalSchedule = this.existing ? savedSchedule(this.existing) : this.initial;
@@ -18087,7 +18113,7 @@ var TaskDialog = class extends import_obsidian14.Modal {
       }
       const label = readLabel();
       const submitted = title.value;
-      const description = submitted.trim().replace(/\s*\n\s*/g, " ");
+      const description = taskLine(submitted);
       const typed = taskTags(description);
       if (!label || typed.length > 1 || typed.length && label.changed && label.selected && typed[0].toLowerCase() !== label.selected.toLowerCase()) {
         error.textContent = t("Choose or enter one valid label.", "\u8BF7\u53EA\u9009\u62E9\u6216\u8F93\u5165\u4E00\u4E2A\u6709\u6548\u6807\u7B7E\u3002");
@@ -18156,7 +18182,9 @@ var TaskDialog = class extends import_obsidian14.Modal {
           refreshDates(sameSchedule(schedule, draft) ? originalSchedule : schedule);
           readLabel.saved(taskTags(entry.task, controls.settings.taskPrefix), label.selected);
         }
-        if (title.value === submitted && submitted !== originalTitle) title.value = originalTitle;
+        const visible = typed.length ? withoutTaskTags(submitted) : submitted;
+        if (visible.includes("\n") && taskLine(visible) === originalTitle) originalTitle = visible.trim();
+        if (title.value === submitted && submitted.trim() !== originalTitle) title.value = originalTitle;
         tint();
         return true;
       } catch (failure) {
@@ -18172,6 +18200,7 @@ var TaskDialog = class extends import_obsidian14.Modal {
       autoSave: children?.hasAdditions,
       dragging: () => this.childDrag.active
     });
+    sizeTaskTitle(title, heading, this.blankClick.signal);
   }
   onClose() {
     this.blankClick?.abort();

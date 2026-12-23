@@ -1,6 +1,6 @@
 # EssorN Obsidian 仓库模板
 
-这个模板预置了 [EssorN Calendar 1.5.1](https://github.com/hhhynnn/EssorN-calendar/releases/tag/1.5.1)、四种日记模板和侧栏布局示例。日程、子任务和专注记录都保存在 Markdown 笔记中。
+这个模板预置了 [EssorN Calendar 1.5.2](https://github.com/hhhynnn/EssorN-calendar/releases/tag/1.5.2)、四种日记模板和侧栏布局示例。日程、子任务和专注记录都保存在 Markdown 笔记中。
 
 ## 开始使用
 
@@ -26,7 +26,9 @@
 
 在侧栏日程或周视图中拖选时段，松手后就能直接输入任务名。通过月视图、全天时间线或命令面板新建任务时，光标也会自动落在任务描述框。
 
-把全天任务拖到日程中可以创建子任务。即使安排到另一天，子任务仍保存在父任务所在的笔记中。编辑时按 `⌘ + S` 或 `Ctrl + S` 可保存并继续输入。
+任务弹窗里的描述框随内容增减，最多显示 5 行，超过后可在框内滚动。按 `⌘ + S` 或 `Ctrl + S` 保存并继续编辑时，框内保留手动换行。写入笔记时，各行用空格连接为一条 Markdown 任务。
+
+把全天任务拖到日程中可以创建子任务。即使安排到另一天，子任务仍保存在父任务所在的笔记中。
 
 ## 本仓库的预设
 
@@ -36,4 +38,4 @@
 - 番茄钟已集成到 EssorN Calendar。由旧版迁移时，先结束当前计时，再停用独立版 EssorN Pomodoro。
 - `.obsidian/workspace.example.json` 提供示例布局。若想采用该布局，请先关闭 Obsidian，备份已有的 `workspace.json`，再将示例复制为 `workspace.json`。
 
-更多操作见 [EssorN Calendar 使用指南](https://github.com/hhhynnn/EssorN-calendar/blob/1.5.1/README.md)。
+更多操作见 [EssorN Calendar 使用指南](https://github.com/hhhynnn/EssorN-calendar/blob/1.5.2/README.md)。
