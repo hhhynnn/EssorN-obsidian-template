@@ -1,0 +1,23 @@
+.obsidian/plugins/essorn-calendar/main.js
+  s_0bcbb7e4978c78::t_d63410b24f4478 17914-17937,17971-17972,17977,18116,18185-18187,18203
+.obsidian/plugins/essorn-calendar/manifest.json
+  s_0bcbb7e4978c78::t_58c45f7384a326 4
+.obsidian/plugins/essorn-calendar/styles.css
+  s_0bcbb7e4978c78::t_d3ec795d3202cc 2774-2779,2784,2788,2790,2793
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "9f6e0200e037d2ae4609d98fd7fad734e0fc6bbd",
+  "prompts": {},
+  "sessions": {
+    "s_0bcbb7e4978c78": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29b61-7f03-7b13-b6d7-3dd58eba9db1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "hhhynnn <74031205+hhhynnn@users.noreply.github.com>"
+    }
+  }
+}
