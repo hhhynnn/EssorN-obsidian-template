@@ -17928,6 +17928,10 @@ var TaskDialog = class extends import_obsidian14.Modal {
   controls;
   childDrag = new AllDayGesture(() => this.containerEl.removeClass("ecn-placing-child"));
   blankClick;
+  open() {
+    super.open();
+    if (!this.existing) this.contentEl.querySelector(".ecn-edit-title")?.focus({ preventScroll: true });
+  }
   onOpen() {
     const dateOnly = this.initial.start?.minute === null && this.initial.end?.minute === null;
     this.setTitle(this.existing ? t("Edit task", "\u7F16\u8F91\u4EFB\u52A1") : dateOnly ? t("New all-day task", "\u65B0\u5EFA\u5168\u5929\u4EFB\u52A1") : t("New task", "\u521B\u5EFA\u65B0\u4EFB\u52A1"));
@@ -18168,7 +18172,6 @@ var TaskDialog = class extends import_obsidian14.Modal {
       autoSave: children?.hasAdditions,
       dragging: () => this.childDrag.active
     });
-    if (!this.existing) title.focus();
   }
   onClose() {
     this.blankClick?.abort();
