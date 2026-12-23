@@ -129,9 +129,9 @@
             "id": "f5f4d51a54308b2d",
             "type": "leaf",
             "state": {
-              "type": "essorn-pomodoro",
+              "type": "essorn-calendar-pomodoro",
               "state": {},
-              "icon": "essorn-pomodoro-clock"
+              "icon": "essorn-calendar-tomato"
             }
           }
         ],
@@ -150,8 +150,7 @@
       "drawio-editor:Create new drawio diagram": true,
       "realclaudian-personal:Open Claudian": false,
       "wunderland-calendar:Wunderland Calendar": false,
-      "essorn-calendar:打开 EssorN Calendar": false,
-      "essorn-pomodoro:打开番茄钟": false
+      "essorn-calendar:打开或关闭 EssorN Calendar": false
     }
   },
   "active": "f5f4d51a54308b2d"

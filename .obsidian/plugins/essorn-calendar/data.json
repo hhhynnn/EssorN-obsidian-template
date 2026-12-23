@@ -1,4 +1,46 @@
 {
+  "timelineLayout": "lanes",
+  "timelineDayWidth": 60,
+  "parallelReturnTop": 30,
+  "weekHourHeight": 51.04394294316661,
+  "weekAllDayRows": 4,
+  "sidebarAllDayRows": 2,
+  "sidebarAllDayLevel": 2,
+  "range": {
+    "start": 510,
+    "end": 1320
+  },
+  "usual": {
+    "start": 510,
+    "end": 1320
+  },
+  "heading": "",
+  "labels": [
+    {
+      "name": "会议",
+      "color": "#8867B1"
+    },
+    {
+      "name": "任务",
+      "color": "#557FBA"
+    },
+    {
+      "name": "学习",
+      "color": "#3A9185"
+    },
+    {
+      "name": "日常",
+      "color": "#B46A8A"
+    },
+    {
+      "name": "需求开发",
+      "color": "#DD7773",
+      "palette": "coral"
+    }
+  ],
+  "journalOverrides": {},
+  "templatePromptSeen": true,
   "taskPrefix": "",
-  "showTaskPrefix": true
+  "showTaskPrefix": true,
+  "confirmTaskDeletion": false
 }
